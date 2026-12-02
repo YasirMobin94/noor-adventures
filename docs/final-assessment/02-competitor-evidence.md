@@ -32,7 +32,7 @@ Each part of that sentence is doing work. Remove "released" and Rayhan Island co
 
 | Product | What it shows | Source |
 | --- | --- | --- |
-| TruPlay | A subscription bundle of Bible-based games, comics and videos for ages 4 to 12. $12.99 a month or $119.99 a year. About 3,390 App Store ratings at 4.5 | [Washington Times, 2023](https://m.washingtontimes.com/news/2023/oct/25/truplay-christian-gaming-service-offers-uplifting-/), [Learn of Christ, 2026](https://learnofchrist.com/resources/truplay-games) |
+| TruPlay | A subscription bundle of Bible-based games, comics and videos for ages 4 to 12. $12.99 a month or $119.99 a year when reported in 2023. About 3,390 App Store ratings at 4.5 in 2026 | [Washington Times, 2023](https://m.washingtontimes.com/news/2023/oct/25/truplay-christian-gaming-service-offers-uplifting-/), [Learn of Christ, 2026](https://learnofchrist.com/resources/truplay-games) |
 | Guardians of Ancora | A free parkour adventure through 11 Bible stories with quizzes, by a charity. No adverts or purchases | [App Store](https://apps.apple.com/us/app/id956556678) |
 | Bible App for Kids | Free, donor-funded, 100 million installs reported in 2023 (earlier brief) | `investment-brief.md` |
 
@@ -54,4 +54,4 @@ Not researched this round. From memory, and so unverified: Prodigy Math (a free 
 
 ## Name collisions to avoid
 
-"Noor" and "Tariq" both appear in Rayhan Kids' storybook. "Noor" also collides with Noor Kids and NOOR. "Mishmish" is close to an Arabic children's brand. A trademark search should come before any name is chosen.
+"Noor" and "Tariq" both appear in Rayhan Kids' storybook. "Noor" also collides with Noor Kids and NOOR. "Mishmish" is, from memory, part of the name of an Arabic children's brand. A trademark search should come before any name is chosen.
