@@ -13,6 +13,7 @@ Investment brief, financial model and playable prototype for a calm Islamic gard
 | `docs/investment-brief.md` | Verdict, corrected concept, competitor evidence, religious and child-experience corrections, market model, validation plan, feasibility, research instruments. Snapshot of 2 December 2026 |
 | `model/` | Financial model as a script, its results, and the generator for the spreadsheet formulas |
 | `prototype/` | Willow Garden browser prototype: source, tests, build script, built page |
+| `prototype-3d/` | A 3D test of the same garden: one HTML file of plain WebGL, no libraries, with a load check |
 
 ## Status
 
@@ -34,7 +35,7 @@ node --test tests/core.test.mjs     # 19 rule tests
 python3 tests/browser_check.py      # 52 end-to-end checks; needs Playwright for Python and Google Chrome
 
 cd ../model
-python3 model.py                    # prints seven scenarios, writes model_out.json and financial-model.csv
+python3 model.py                    # prints nine scenarios, writes model_out.json and financial-model.csv
 ```
 
 Open `prototype/dist/index.html` in a browser to play. The page makes no network requests.

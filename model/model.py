@@ -36,6 +36,13 @@ I = {
  "build": col(174000,135000,105000, l=45000),
  "opex": col(115000,88000,66000, m=105600, l=30000),
 }
+def add_scenario(name, **over):
+    """A further scenario: base-case values unless overridden."""
+    S.append(name)
+    for k in I: I[k].append(over.get(k, I[k][1]))
+# Five markets = UK, US, Canada, Australia, Germany. Volume is assumed at 4.5 times the UK base; nothing here is measured.
+add_scenario("Five markets, 3D, lean build with Claude", a_partners=270, b_posts=68, c_budget=5000, d_installs_month=1350, build=65000, opex=42000)
+add_scenario("Five markets, 3D, contractor build", a_partners=270, b_posts=68, c_budget=67500, d_installs_month=1350, build=240000, opex=130000)
 def run(i):
     g = lambda k: I[k][i]
     net_a = g("price_annual")/(1+g("vat"))*(1-g("store_fee"))*(1-g("refunds"))
@@ -66,11 +73,11 @@ def run(i):
       new_y1=N1, acq_y1=acq1, blended_cac=acq1/N1, new_y2=N2, acq_y2=acq2,
       rev_y1=rev1, rev_y2=rev2, profit_y1=p1, profit_y2=p2, cum_end_y2=-g("build")+p1+p2, cash_required=-cash_low,
       rev_per_active_year=per_active, breakeven_active=be, active_end_y2=active_end_y2, breakeven_gap=be/active_end_y2)
-R = [run(i) for i in range(7)]
+R = [run(i) for i in range(len(S))]
 keys = list(R[0].keys())
 print(f"{'':24s}"+"".join(f"{s[:16]:>18s}" for s in S))
 for k in keys:
-    print(f"{k:24s}"+"".join(f"{R[i][k]:18,.2f}" for i in range(7)))
+    print(f"{k:24s}"+"".join(f"{R[i][k]:18,.2f}" for i in range(len(S))))
 json.dump({"scenarios":S,"inputs":I,"results":R}, open("model_out.json","w"), indent=1)
 
 # Also write a flat CSV of every input and result, one column per scenario.

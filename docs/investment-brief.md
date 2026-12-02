@@ -5,6 +5,7 @@ Snapshot of the live brief as of 2 December 2026. "Noor Adventures" is a working
 - Live brief: https://claude.ai/artifact/PPeHXVtid2wc7eeXDx5UBv
 - Financial model sheet: https://claude.ai/artifact/HhMDvQspF31SHpEcTPP5zv
 - Playable prototype: https://claude.ai/artifact/UiX6o2dmYUUu4V1KiKDt45
+- 3D test scene: https://claude.ai/artifact/FoQVUpzWzJME5gmk8bacgE
 
 The three links are private to the owner until shared.
 
@@ -35,6 +36,81 @@ Everything that involves a real person. No parent has been interviewed. No child
 1. The five decision criteria in the validation plan are met with real families.
 2. A named, qualified reviewer approves the first lesson set and the dhikr reward design.
 3. The economics have a route to break-even: a lean build with running costs near £30,000 a year, or a launch across the UK, US, Canada and Australia. The model shows the standard UK-only build does not get there in two years.
+
+## Update: five markets, 3D and a Claude-led build
+
+The verdict is still CONDITIONAL GO for validation. What changed is the route: with Claude doing the building and five markets in play, the model reaches enough paying families to cover running costs by the end of year two. No family has tested any of it.
+
+### Can it be 3D?
+
+Yes. A 3D test of the same garden (`prototype-3d/index.html`, also at https://claude.ai/artifact/FoQVUpzWzJME5gmk8bacgE) runs in a browser with about 19,000 triangles and no libraries. Its speed on a real phone has not been measured.
+
+- **Use a fixed camera.** A diorama that follows the child, as in the test. Free-roaming 3D asks a young child to steer a camera as well as a character.
+- **Characters are the cost.** Scenery can be built in code. Modelled, rigged and animated characters need an artist.
+- **Do not wait for 3D to validate.** The look is not the riskiest assumption. Test with the 2D prototype now and show families the 3D test beside it.
+
+### The five markets
+
+| Market | Muslim population | Launch language | What it adds |
+| --- | --- | --- | --- |
+| UK | About 4 million (MCB) | English | Madrasa network |
+| USA | About 3.5 million (Pew, 2017; from memory, not re-checked) | English | COPPA consent rules |
+| Canada | 1,775,715 in the 2021 census; 26.3% are under 15 ([Statistics Canada](https://www150.statcan.gc.ca/n1/pub/11-627-m/11-627-m2024058-eng.htm)) | English | French later |
+| Australia | 813,392 in the 2021 census (secondary source) | English | Small, and no translation needed |
+| Germany | 5.3 to 5.6 million ([BAMF study](https://deutsche-islam-konferenz.de/EN/DatenFakten/daten-fakten_node.html)) | German | Text, voice and scholarly review redone in German |
+
+Launch the four English-speaking markets together. Germany is the largest community on the list but needs a second language, so test it first with a German offer page before paying for localisation. Population is context, not revenue.
+
+### What Claude can and cannot do
+
+| Claude does | A person must do |
+| --- | --- |
+| Game code, tests, build scripts and tools | Run builds on real phones, sign them and submit to the stores |
+| Story, quests, dialogue and screen text, with German drafts | Native German edit, voice acting, recitation |
+| Content records and lesson drafts | Scholarly approval |
+| Privacy, consent and store documents as drafts | Legal sign-off |
+| Scenery and placeholder 3D art in code | Final characters, rigging, animation, art direction |
+| Research, modelling, test plans, analysis of results | Interviews, child playtests, payments, partnerships, support |
+
+"Everything A to Z" is not possible. Roughly the first half of the alphabet is.
+
+### Budget
+
+All figures are estimates. No quotes were obtained.
+
+| Cash cost to first release, five markets, 3D | Estimate |
+| --- | --- |
+| 3D characters, rigging and animation | £12,000 |
+| Art direction and hero scenery | £5,000 |
+| Voice in English and German, recitation licence | £6,500 |
+| Scholarly review in English and German | £5,000 |
+| German translation and native QA | £3,500 |
+| Legal: privacy in UK, EU and US, terms, trademarks | £9,000 |
+| Part-time engineer for device builds and store release | £8,000 |
+| Test phones, a Mac for iOS builds, store accounts, admin | £3,000 |
+| Validation with families | £4,000 |
+| Tools and AI usage | £2,000 |
+| Contingency | £7,000 |
+| **Total** | **£65,000** |
+
+A realistic range is £45,000 to £95,000, plus about £42,000 a year to run. The same game built by contractors is about £240,000 to build and £130,000 a year.
+
+| Two years after launch, base funnel across five markets | Lean build with Claude | Contractor build |
+| --- | --- | --- |
+| New paying families, year 1 | 1,557 | 2,651 |
+| Net revenue, year 1 and year 2 | £35,800 and £61,900 | £60,900 and £105,400 |
+| Profit, year 1 and year 2 | −£40,400 and −£24,500 | −£165,800 and −£150,300 |
+| Total cash needed through year 2 | £130,000 | £556,000 |
+| Paying families needed to cover running costs | 1,171 | 3,624 |
+| Paying families active, end of year 2 | 1,977 | 3,366 |
+
+Plan for about £130,000 in total on the lean route: £65,000 to build and about £65,000 of losses before the subscriber base carries the running costs. This rests on five markets delivering 4.5 times the UK volume at the same conversion, which is unproven. Founder time is not costed. Both scenarios are in `model/model.py`.
+
+### "Addictive" is the wrong target
+
+Compulsion will not be built into this game: no streaks, countdowns, random rewards or fear of missing out. It harms children, the original brief rules it out, and the parent is the buyer. The ICO also asks game makers for break prompts that guard children's wellbeing ([ICO](https://ico.org.uk/about-the-ico/media-centre/news-and-blogs/2023/02/new-guidance-to-industry-issued-for-game-developers-on-protecting-children)).
+
+The target is a game a child asks to play again, measured by the week-3 criterion in the validation plan. What earns that: a world that remembers the child, a new story in each area, things to make, and friends who notice what the child did.
 
 ## The corrected concept
 
