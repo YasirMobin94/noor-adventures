@@ -1,0 +1,307 @@
+{
+ "net_per_sale": 13.593199999999998,
+ "scenarios": {
+  "Lean: founder leads the build": {
+   "slice_cash": 6840.0,
+   "rest_cash": 36660.0,
+   "build_cash": 43500.0,
+   "founder_hours": 2400,
+   "founder_at_minimum_wage": 30504.000000000004,
+   "founder_at_commercial_rate": 108000.0,
+   "installs_2y": 27599.999999999996,
+   "units_2y": 1103.9999999999998,
+   "net_revenue_2y": 15006.892799999994,
+   "costs_after_launch_2y": 12000,
+   "cash_position_after_2y": -40493.107200000006,
+   "units_to_repay_build": 3201,
+   "units_to_cover_everything_2y": 4083,
+   "unlock_rate_to_break_even_2y": 0.14793202227712327
+  },
+  "Expected: contract lead, founder supports": {
+   "slice_cash": 23160.0,
+   "rest_cash": 105240.0,
+   "build_cash": 128400.0,
+   "founder_hours": 800,
+   "founder_at_minimum_wage": 10168.0,
+   "founder_at_commercial_rate": 36000.0,
+   "installs_2y": 92000.0,
+   "units_2y": 3680.0,
+   "net_revenue_2y": 50022.975999999995,
+   "costs_after_launch_2y": 64000,
+   "cash_position_after_2y": -142377.024,
+   "units_to_repay_build": 9446,
+   "units_to_cover_everything_2y": 14155,
+   "unlock_rate_to_break_even_2y": 0.15384930316820816
+  },
+  "Ambitious: UK-rate team, five markets": {
+   "slice_cash": 40800.0,
+   "rest_cash": 264840.0,
+   "build_cash": 305640.0,
+   "founder_hours": 900,
+   "founder_at_minimum_wage": 11439.0,
+   "founder_at_commercial_rate": 40500.0,
+   "installs_2y": 345000.0,
+   "units_2y": 13800.0,
+   "net_revenue_2y": 187586.15999999997,
+   "costs_after_launch_2y": 240000,
+   "cash_position_after_2y": -358053.84,
+   "units_to_repay_build": 22485,
+   "units_to_cover_everything_2y": 40141,
+   "unlock_rate_to_break_even_2y": 0.1163497349697867
+  }
+ },
+ "sensitivity": {
+  "Lean, as modelled": {
+   "slice_cash": 6840.0,
+   "rest_cash": 36660.0,
+   "build_cash": 43500.0,
+   "founder_hours": 2400,
+   "founder_at_minimum_wage": 30504.000000000004,
+   "founder_at_commercial_rate": 108000.0,
+   "installs_2y": 27599.999999999996,
+   "units_2y": 1103.9999999999998,
+   "net_revenue_2y": 15006.892799999994,
+   "costs_after_launch_2y": 12000,
+   "cash_position_after_2y": -40493.107200000006,
+   "units_to_repay_build": 3201,
+   "units_to_cover_everything_2y": 4083,
+   "unlock_rate_to_break_even_2y": 0.14793202227712327
+  },
+  "Lean, unlock rate 8%": {
+   "slice_cash": 6840.0,
+   "rest_cash": 36660.0,
+   "build_cash": 43500.0,
+   "founder_hours": 2400,
+   "founder_at_minimum_wage": 30504.000000000004,
+   "founder_at_commercial_rate": 108000.0,
+   "installs_2y": 27599.999999999996,
+   "units_2y": 2207.9999999999995,
+   "net_revenue_2y": 30013.78559999999,
+   "costs_after_launch_2y": 12000,
+   "cash_position_after_2y": -25486.21440000001,
+   "units_to_repay_build": 3201,
+   "units_to_cover_everything_2y": 4083,
+   "unlock_rate_to_break_even_2y": 0.14793202227712327
+  },
+  "Lean, unlock rate 2%": {
+   "slice_cash": 6840.0,
+   "rest_cash": 36660.0,
+   "build_cash": 43500.0,
+   "founder_hours": 2400,
+   "founder_at_minimum_wage": 30504.000000000004,
+   "founder_at_commercial_rate": 108000.0,
+   "installs_2y": 27599.999999999996,
+   "units_2y": 551.9999999999999,
+   "net_revenue_2y": 7503.446399999997,
+   "costs_after_launch_2y": 12000,
+   "cash_position_after_2y": -47996.5536,
+   "units_to_repay_build": 3201,
+   "units_to_cover_everything_2y": 4083,
+   "unlock_rate_to_break_even_2y": 0.14793202227712327
+  },
+  "Lean, installs doubled": {
+   "slice_cash": 6840.0,
+   "rest_cash": 36660.0,
+   "build_cash": 43500.0,
+   "founder_hours": 2400,
+   "founder_at_minimum_wage": 30504.000000000004,
+   "founder_at_commercial_rate": 108000.0,
+   "installs_2y": 55199.99999999999,
+   "units_2y": 2207.9999999999995,
+   "net_revenue_2y": 30013.78559999999,
+   "costs_after_launch_2y": 12000,
+   "cash_position_after_2y": -25486.21440000001,
+   "units_to_repay_build": 3201,
+   "units_to_cover_everything_2y": 4083,
+   "unlock_rate_to_break_even_2y": 0.07396601113856163
+  },
+  "Lean, price 24.99": {
+   "slice_cash": 6840.0,
+   "rest_cash": 36660.0,
+   "build_cash": 43500.0,
+   "founder_hours": 2400,
+   "founder_at_minimum_wage": 30504.000000000004,
+   "founder_at_commercial_rate": 108000.0,
+   "installs_2y": 27599.999999999996,
+   "units_2y": 1103.9999999999998,
+   "net_revenue_2y": 18760.492799999993,
+   "costs_after_launch_2y": 12000,
+   "cash_position_after_2y": -36739.50720000001,
+   "units_to_repay_build": 2560,
+   "units_to_cover_everything_2y": 3267,
+   "unlock_rate_to_break_even_2y": 0.11833377852419742
+  }
+ },
+ "other_models": {
+  "one_off_net_per_sale": 13.593199999999998,
+  "subscription_net_per_year": 27.1932,
+  "subscription_two_year_value": 34.807296,
+  "lean_cash_per_new_island": 5237.142857142857,
+  "subscribers_to_fund_six_islands_a_year": 1156,
+  "school_licence_net_per_site_year": 97.0
+ },
+ "cost_lines": {
+  "Lean: founder leads the build": {
+   "Implementation lead (contract)": [
+    0,
+    0
+   ],
+   "3D artist and animator": [
+    2000,
+    8750
+   ],
+   "Licensed assets": [
+    800,
+    2500
+   ],
+   "Voices, sound and recording": [
+    0,
+    3000
+   ],
+   "Religious reviewer and reciter": [
+    600,
+    2400
+   ],
+   "Independent technical and child-experience review": [
+    800,
+    2400
+   ],
+   "Legal, privacy and trademark": [
+    0,
+    3500
+   ],
+   "Test devices and QA": [
+    600,
+    1200
+   ],
+   "Tools and AI subscriptions": [
+    600,
+    3000
+   ],
+   "Store and developer accounts": [
+    100,
+    200
+   ],
+   "Playtest thank-yous": [
+    200,
+    600
+   ],
+   "Launch marketing": [
+    0,
+    3000
+   ],
+   "Second language (German)": [
+    0,
+    0
+   ]
+  },
+  "Expected: contract lead, founder supports": {
+   "Implementation lead (contract)": [
+    11700,
+    41600
+   ],
+   "3D artist and animator": [
+    3000,
+    12500
+   ],
+   "Licensed assets": [
+    1000,
+    3000
+   ],
+   "Voices, sound and recording": [
+    0,
+    5000
+   ],
+   "Religious reviewer and reciter": [
+    800,
+    3200
+   ],
+   "Independent technical and child-experience review": [
+    1000,
+    3200
+   ],
+   "Legal, privacy and trademark": [
+    0,
+    4500
+   ],
+   "Test devices and QA": [
+    800,
+    2500
+   ],
+   "Tools and AI subscriptions": [
+    600,
+    3000
+   ],
+   "Store and developer accounts": [
+    100,
+    200
+   ],
+   "Playtest thank-yous": [
+    300,
+    1000
+   ],
+   "Launch marketing": [
+    0,
+    8000
+   ],
+   "Second language (German)": [
+    0,
+    0
+   ]
+  },
+  "Ambitious: UK-rate team, five markets": {
+   "Implementation lead (contract)": [
+    20000,
+    76000
+   ],
+   "3D artist and animator": [
+    6000,
+    39000
+   ],
+   "Licensed assets": [
+    1500,
+    5000
+   ],
+   "Voices, sound and recording": [
+    0,
+    15000
+   ],
+   "Religious reviewer and reciter": [
+    1500,
+    8500
+   ],
+   "Independent technical and child-experience review": [
+    2000,
+    0
+   ],
+   "Legal, privacy and trademark": [
+    0,
+    9000
+   ],
+   "Test devices and QA": [
+    1500,
+    10000
+   ],
+   "Tools and AI subscriptions": [
+    900,
+    5000
+   ],
+   "Store and developer accounts": [
+    100,
+    200
+   ],
+   "Playtest thank-yous": [
+    500,
+    3000
+   ],
+   "Launch marketing": [
+    0,
+    35000
+   ],
+   "Second language (German)": [
+    0,
+    15000
+   ]
+  }
+ }
+}

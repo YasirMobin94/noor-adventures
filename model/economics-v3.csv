@@ -1,0 +1,39 @@
+kind,line,Lean: founder leads the build,"Expected: contract lead, founder supports","Ambitious: UK-rate team, five markets"
+"cost: slice + rest, before contingency",Implementation lead (contract),0,53300,96000
+"cost: slice + rest, before contingency",3D artist and animator,10750,15500,45000
+"cost: slice + rest, before contingency",Licensed assets,3300,4000,6500
+"cost: slice + rest, before contingency","Voices, sound and recording",3000,5000,15000
+"cost: slice + rest, before contingency",Religious reviewer and reciter,3000,4000,10000
+"cost: slice + rest, before contingency",Independent technical and child-experience review,3200,4200,2000
+"cost: slice + rest, before contingency","Legal, privacy and trademark",3500,4500,9000
+"cost: slice + rest, before contingency",Test devices and QA,1800,3300,11500
+"cost: slice + rest, before contingency",Tools and AI subscriptions,3600,3600,5900
+"cost: slice + rest, before contingency",Store and developer accounts,300,300,300
+"cost: slice + rest, before contingency",Playtest thank-yous,800,1300,3500
+"cost: slice + rest, before contingency",Launch marketing,3000,8000,35000
+"cost: slice + rest, before contingency",Second language (German),0,0,15000
+result,slice_cash,6840.0,23160.0,40800.0
+result,rest_cash,36660.0,105240.0,264840.0
+result,build_cash,43500.0,128400.0,305640.0
+result,founder_hours,2400,800,900
+result,founder_at_minimum_wage,30504.0,10168.0,11439.0
+result,founder_at_commercial_rate,108000.0,36000.0,40500.0
+result,installs_2y,27600.0,92000.0,345000.0
+result,units_2y,1104.0,3680.0,13800.0
+result,net_revenue_2y,15006.8928,50022.976,187586.16
+result,costs_after_launch_2y,12000,64000,240000
+result,cash_position_after_2y,-40493.1072,-142377.024,-358053.84
+result,units_to_repay_build,3201,9446,22485
+result,units_to_cover_everything_2y,4083,14155,40141
+result,unlock_rate_to_break_even_2y,0.1479,0.1538,0.1163
+sensitivity,"Lean, as modelled",1104,15007,-40493
+sensitivity,"Lean, unlock rate 8%",2208,30014,-25486
+sensitivity,"Lean, unlock rate 2%",552,7503,-47997
+sensitivity,"Lean, installs doubled",2208,30014,-25486
+sensitivity,"Lean, price 24.99",1104,18760,-36740
+other model,one_off_net_per_sale,13.59
+other model,subscription_net_per_year,27.19
+other model,subscription_two_year_value,34.81
+other model,lean_cash_per_new_island,5237.14
+other model,subscribers_to_fund_six_islands_a_year,1156
+other model,school_licence_net_per_site_year,97.0
