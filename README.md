@@ -10,6 +10,7 @@ Investment brief, financial model and playable prototype for a calm Islamic gard
 
 | Path | Holds |
 | --- | --- |
+| `docs/review-guide.md` | Start here if you are reviewing: reading order, how far to trust each part, and the questions most worth challenging |
 | `docs/investment-brief.md` | Verdict, corrected concept, competitor evidence, religious and child-experience corrections, market model, validation plan, feasibility, research instruments. Snapshot of 2 December 2026 |
 | `model/` | Financial model as a script, its results, and the generator for the spreadsheet formulas |
 | `prototype/` | Willow Garden browser prototype: source, tests, build script, built page |
