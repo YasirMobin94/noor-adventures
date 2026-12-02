@@ -2,7 +2,7 @@
 
 Investment brief, financial model and playable prototype for a calm Islamic garden adventure for children aged 6 to 9.
 
-**Verdict: CONDITIONAL GO, for validation only.** The evidence supports about eight weeks of testing with real families. It does not support funding the full game. Read `docs/investment-brief.md` first.
+**Decision: build it in 2D as a web game, with no hires and near-zero cash, in small steps tested with families.** A funded build is not supported by the evidence; a zero-budget one risks little but time. Read `docs/investment-brief.md` first.
 
 "Noor Adventures" is a working title. The brief recommends replacing it before any public test, because it collides with two existing children's Islamic brands.
 
@@ -35,7 +35,7 @@ node --test tests/core.test.mjs     # 19 rule tests
 python3 tests/browser_check.py      # 52 end-to-end checks; needs Playwright for Python and Google Chrome
 
 cd ../model
-python3 model.py                    # prints nine scenarios, writes model_out.json and financial-model.csv
+python3 model.py                    # prints ten scenarios, writes model_out.json and financial-model.csv
 ```
 
 Open `prototype/dist/index.html` in a browser to play. The page makes no network requests.

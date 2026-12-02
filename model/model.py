@@ -43,6 +43,10 @@ def add_scenario(name, **over):
 # Five markets = UK, US, Canada, Australia, Germany. Volume is assumed at 4.5 times the UK base; nothing here is measured.
 add_scenario("Five markets, 3D, lean build with Claude", a_partners=270, b_posts=68, c_budget=5000, d_installs_month=1350, build=65000, opex=42000)
 add_scenario("Five markets, 3D, contractor build", a_partners=270, b_posts=68, c_budget=67500, d_installs_month=1350, build=240000, opex=130000)
+# No hires and no paid marketing: a 2D web game built by Claude, released on the web first.
+# Fee is an assumed 8% for a web checkout that also handles VAT; reach is the founder's own unpaid outreach.
+add_scenario("Zero budget, 2D web game, no hires", store_fee=0.08, a_partners=20, a_cost_partner=0, b_posts=6, b_cost_post=0,
+             c_budget=0, d_installs_month=150, build=300, opex=300)
 def run(i):
     g = lambda k: I[k][i]
     net_a = g("price_annual")/(1+g("vat"))*(1-g("store_fee"))*(1-g("refunds"))
@@ -66,11 +70,11 @@ def run(i):
     be = g("opex")/per_active
     active_end_y2 = N2*a + N1*a*r + (N2/12)*(1-a)*L
     return dict(net_annual=net_a, net_monthly=net_m, avg_months=L, in_year_months=m1, ltv_annual=ltv_a, ltv_monthly=ltv_m, ltv_blended=ltv,
-      A_installs=A_inst,A_paying=A_pay,A_cost=A_cost,A_cac=A_cost/A_pay,
-      B_installs=B_inst,B_paying=B_pay,B_cost=B_cost,B_cac=B_cost/B_pay,
-      C_installs=C_inst,C_paying=C_pay,C_cost=C_cost,C_cac=C_cost/C_pay,
+      A_installs=A_inst,A_paying=A_pay,A_cost=A_cost,A_cac=(A_cost/A_pay if A_pay else 0),
+      B_installs=B_inst,B_paying=B_pay,B_cost=B_cost,B_cac=(B_cost/B_pay if B_pay else 0),
+      C_installs=C_inst,C_paying=C_pay,C_cost=C_cost,C_cac=(C_cost/C_pay if C_pay else 0),
       D_installs=D_inst,D_paying=D_pay,
-      new_y1=N1, acq_y1=acq1, blended_cac=acq1/N1, new_y2=N2, acq_y2=acq2,
+      new_y1=N1, acq_y1=acq1, blended_cac=(acq1/N1 if N1 else 0), new_y2=N2, acq_y2=acq2,
       rev_y1=rev1, rev_y2=rev2, profit_y1=p1, profit_y2=p2, cum_end_y2=-g("build")+p1+p2, cash_required=-cash_low,
       rev_per_active_year=per_active, breakeven_active=be, active_end_y2=active_end_y2, breakeven_gap=be/active_end_y2)
 R = [run(i) for i in range(len(S))]

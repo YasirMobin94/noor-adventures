@@ -9,6 +9,50 @@ Snapshot of the live brief as of 2 December 2026. "Noor Adventures" is a working
 
 The three links are private to the owner until shared.
 
+## Decision: 2D, on the web, with no hires
+
+**GO, in small steps, at near-zero cash.** With no money to spend, the game is built in 2D as a web game and released without app stores at first. The verdict further down was written for a build that put £100,000 or more at risk. With about £300 a year at risk, the right move is to keep building and test each step with families.
+
+Claude can build it. Nobody can be 100% confident it will succeed before families have played it.
+
+### Why this route
+
+- **2D costs nothing extra.** The prototype is already 2D and all its art is drawn in code. 3D needs a character artist.
+- **The web needs no engineer and no store account.** A web game can be built and tested from start to finish without a phone build or a store submission.
+- **Almost no cash is at risk.** About £300 a year for a domain and small tools. Free tiers exist on common static hosts.
+- **Stores can come later.** The same web game can be wrapped as an Android app once there is revenue.
+
+### What it can earn
+
+| Zero-budget route, base assumptions | Year 1 | Year 2 |
+| --- | --- | --- |
+| New paying families | 143 | 185 |
+| Net revenue | £3,500 | £6,100 |
+| Cash costs | £300 | £300 |
+
+This assumes the founder contacts 20 madrasas, six creators post without payment, and 150 families a month find it unprompted. None of that is measured. If it holds, the project pays its own way but is not an income. The founder's time is the real cost. The scenario is in `model/model.py`.
+
+### What still needs the founder: no money, some time
+
+1. Create the empty GitHub repository, so the work is backed up.
+2. Play the prototype on a phone for five minutes and report what happens. That is the first test on a real device.
+3. Show it to five known families, with a parent beside each child.
+4. Ask one qualified person, such as an imam or madrasa teacher, to review the religious content as a volunteer.
+5. Later, record the friends' voices on a phone, and open a payment account when it is time to charge.
+
+### Two rules that do not bend
+
+- No religious text reaches a child until a named, qualified reviewer has approved it. Until then the game shows stand-ins.
+- Nothing goes public until at least five families have tried it.
+
+### What is weaker without a budget
+
+- Art stays simple shapes drawn in code.
+- No lawyer checks the privacy wording. The game collects no data, which keeps that risk low but not zero.
+- No paid marketing. Growth depends on the founder's community and word of mouth.
+- Germany waits until the English version has users.
+- 3D waits too. The 3D test stays as proof that it is possible later.
+
 ## Verdict
 
 **CONDITIONAL GO, for validation only.** The evidence supports a few weeks and a few thousand pounds of testing with real families. It does not support funding the full game, and nothing beyond a prototype should be built until the tests in this brief pass.
