@@ -46,7 +46,7 @@ About two-thirds of play time is exploring, puzzles, building and sailing. About
 
 **No microphone at launch.**
 
-- **Accuracy.** Speech recognition is much weaker on children than on adults ([Bhardwaj et al., 2025](https://arxiv.org/pdf/2502.08587)). A 2025 test of a leading model on Arabic child speech, ages 6 to 13, got about two words in three wrong ([Alkadri et al., 2025](https://arxiv.org/abs/2510.23319v1)). That cannot judge a child's dua.
+- **Accuracy.** Speech recognition is much weaker on children than on adults ([Causal Analysis of ASR Errors for Children, 2025](https://arxiv.org/pdf/2502.08587)). A 2025 test of a leading model on Arabic child speech, ages 6 to 13, reported a word error rate of 0.66, roughly two words in three ([Alkadri, Desouki and Al Jallad, 2025](https://arxiv.org/abs/2510.23319v1)). That cannot judge a child's dua.
 - **Privacy.** A child's voice is personal data. Recording it brings consent and storage duties the game otherwise avoids.
 - **Failure.** A wrong "try again" on a sacred phrase could discourage a child who said it well.
 
@@ -56,13 +56,13 @@ Recitation practice is listening and repeating. The only check of recall is a pa
 
 | Principle | What reviews and studies found | Limits for this game |
 | --- | --- | --- |
-| Retrieval practice | Children aged about 9 to 11 showed robust gains from retrieval in three experiments ([Karpicke, Blunt and Smith, 2016](https://www.frontiersin.org/articles/10.3389/fpsyg.2016.00350/full)). Benefits are largest when retrieval is effortful but succeeds ([Fazio and Marsh, 2019](https://www.psychologicalscience.org/journals/current-directions/0963721418806673/)). Younger children need guided retrieval ([Karpicke et al., 2014](https://learninglab.psych.purdue.edu/downloads/2014/2014_Karpicke_etal_JARMAC.pdf)) | School texts in English, mostly older children. Not Arabic phrases, not games |
+| Retrieval practice | Elementary school children showed robust gains from retrieval practice in every experiment of one study ([Karpicke, Blunt and Smith, 2016](https://www.frontiersin.org/articles/10.3389/fpsyg.2016.00350/full)). A review found benefits are largest when retrieval is effortful but succeeds ([Retrieval-Based Learning in Children, Current Directions in Psychological Science](https://www.psychologicalscience.org/journals/current-directions/0963721418806673/)). Children of this age needed guided retrieval for it to work ([Karpicke et al., 2014](https://learninglab.psych.purdue.edu/downloads/2014/2014_Karpicke_etal_JARMAC.pdf)) | School texts in English, mostly older children. Not Arabic phrases, not games |
 | Spaced revisiting | A review of classroom studies found a small positive effect ([EEF, 2021](https://www.tes.com/magazine/archive/whats-next-cognitive-science-classroom)) | The same review calls the applied evidence limited, with gaps by age and subject ([EEF](https://educationendowmentfoundation.org.uk/news/new-what-do-we-really-know-about-cognitive-science-in-the-classroom-eef-publishes-new-review-of-the-evidence/)) |
 | Cognitive load and scaffolding | Managing load is one of the seven approaches the EEF reviewed. Scaffolding is from Wood, Bruner and Ross, 1976, cited from memory | Classroom evidence, thin for ages 6 to 8 |
 | Sound with pictures | Spoken words with pictures suit children who cannot read fluently. Mayer's modality principle, cited from memory | Mostly lab studies with older learners |
 | Autonomy and competence | Games hold players by supporting choice and a sense of getting better. Ryan, Rigby and Przybylski, 2006, cited from memory | Studies of entertainment games, mostly adults |
 | Rewards | Across 128 experiments, expected tangible rewards reduced later free-choice interest, more for children than students. Positive feedback raised it ([Deci, Koestner and Ryan, 1999](https://pubmed.ncbi.nlm.nih.gov/10589297/)). A rival analysis found harm mainly when rewards are tangible, expected and loosely tied to performance ([Cameron, Banko and Pierce, 2001](https://pmc.ncbi.nlm.nih.gov/articles/PMC2731358)) | Real prizes in short lab tasks. Game tokens were not what was studied |
-| Games for learning | Digital games beat non-game teaching by about a third of a standard deviation across 57 comparisons, and design mattered as much as the medium ([Clark, Tanner-Smith and Killingsworth, 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC4748544)) | School subjects, ages 5 to 22. Says nothing about religious learning |
+| Games for learning | Digital games beat non-game teaching by about a third of a standard deviation across 57 studies, and design mattered as much as the medium ([Clark, Tanner-Smith and Killingsworth, 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC4748544)) | School subjects, from school age to university. Says nothing about religious learning |
 | Transfer | Learning tends to stay close to how it was practised. Barnett and Ceci, 2002, cited from memory | Why the shore card and the parent matter |
 
 **What this adds up to.** The design follows well-supported general principles. No study was found that tests a game teaching duas or hadith to children and measures what they remember. These findings make the design plausible. They do not show that it works.
@@ -75,7 +75,7 @@ Rewards stay. The question is which structure helps learning.
 
 | Structure | For | Against | Verdict |
 | --- | --- | --- | --- |
-| Pay tokens for every activity | Simple and generous | Children farm the easiest task. Expected rewards for mere completion showed the largest drop in later interest in Deci's review | Not for learning steps |
+| Pay tokens for every activity | Simple and generous | Children farm the easiest task. Expected rewards for simply taking part or finishing showed the largest drops in later interest in Deci's review | Not for learning steps |
 | Pay by score or speed | Feels fair to adults | Rewards guessing and rushing. Being marked down on a dua invites shame | No |
 | Surprise gifts only | Least risk to interest | Is not an earned economy, which the vision requires | Use alongside, not alone |
 | **Voyage economy: tokens from play, progress from learning** | Keeps earning and spending. Gives learning its own visible progress | More to balance | **Recommended** |
