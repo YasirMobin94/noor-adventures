@@ -410,8 +410,8 @@ A browser prototype of the slice is built and passes its checks. Its source is i
 
 ### What was checked
 
-- **18 rule tests pass.** Milestone counting, separate tallies, tap pacing, content gating, withdrawal, save round-trip, backup recovery, version migration, interruption mid-quest.
-- **27 end-to-end checks pass** in headless Chrome at 390 by 780. They play all three quests, count to a box, decorate, reload mid-quest, recover a damaged save and switch to reviewer preview.
+- **19 rule tests pass.** Milestone counting, separate tallies, tap pacing, content gating, withdrawal, save round-trip, backup recovery, version migration, interruption mid-quest.
+- **52 end-to-end checks pass** in headless Chrome at 390 by 780. They play all three quests, count to a box, decorate, reload mid-quest, recover a damaged save and switch to reviewer preview.
 - **The child build shows no religious text.** Friends say "Hello", phrases read "Phrase A", and lesson cards are absent until a record is approved.
 
 ### What was not checked
@@ -430,6 +430,38 @@ No real phone or tablet. No child. No screen reader. No iOS Safari. No audio out
 ### Known limits
 
 Browser storage is per browser and can be cleared. Art is placeholder, and figures have no faces because character art is an open review question. Sounds are generated tones.
+
+## Writing and child-development pass
+
+The prototype's story, dialogue and feedback were rewritten on 2 December 2026 using published child-development principles. I am not a child psychologist. A qualified one should review these choices, and only playtests can show whether they work.
+
+| Change | What the child now meets | Principle behind it |
+| --- | --- | --- |
+| A story with an ending | Tonight is the garden supper. Each quest gets one thing ready, and the friends gather at dusk | A clear purpose and a sense of closure |
+| Three distinct voices | Amal names her seedlings, Tariq counts everything, Auntie Hana is unhurried and wry | Characters worth returning to |
+| Short lines | Every spoken sentence is 12 words or fewer, checked by test | Emerging readers aged 6 and 7. Recorded voice is still needed |
+| Feelings named aloud | "I feel worried." "Cared for." | Builds emotion vocabulary |
+| Thanks for what the child did | "You kept moving seeds until it was even" | Process praise rather than praise of the person (Mueller and Dweck, 1998) |
+| Gifts as thanks, never promised | No reward is mentioned before helping. The gift arrives as a friend's thank-you | Expected rewards can crowd out a child's own motivation (Lepper, Greene and Nisbett, 1973) |
+| No countdown at the bench | The box still arrives at each 100 counts. The child no longer sees a progress bar; a grown-up can switch it on | The same principle. It removes the reason to rush |
+| A visible pace cue | The count button reads "Breathe" while it rests | A silently ignored tap looks broken to a child |
+| Hints that grow | A friend's first hint is gentle; asking again gets a clearer one | Scaffolding: just enough help to succeed |
+| No "wrong" | Tariq describes what he sees: "Some have more and some have less" | Mistakes as information, not failure |
+| An optional harder round | Tariq offers four feeders after three. "Not now" is accepted | Stretch for older children, with choice |
+| A perspective question | "How do you think they'll feel when they come home?" Every answer is taken seriously | Perspective-taking |
+| A choice of colour | The child picks what their character wears | Autonomy and ownership |
+| A gentle end to play | A heads-up two minutes before, then "the garden is getting sleepy" and a goodnight step | Warnings and rituals ease transitions. The [ICO](https://ico.org.uk/about-the-ico/media-centre/news-and-blogs/2023/02/new-guidance-to-industry-issued-for-game-developers-on-protecting-children) also asks games for age-appropriate break prompts |
+
+The two studies are cited from memory and were not re-read for this pass.
+
+### For a qualified child psychologist to review
+
+- **Faces.** The figures have no facial features. Children read feelings from faces, so this may blunt the emotional beats. It trades against the open question on character art.
+- **Reading load.** Six-year-olds may still not manage the text alone. Recorded voice is the real fix.
+- **The hidden countdown.** Test both settings in playtests and compare tapping speed and mood.
+- **The perspective question.** It may be too abstract at six and too easy at nine.
+- **Individual differences.** Sensory needs, attention and anxiety were not designed for beyond sound-off and reduced motion.
+- **The playtest protocol itself**, including the consent wording and stop rules.
 
 ## What is done, what can come next, and what needs the founder
 

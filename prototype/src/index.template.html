@@ -73,10 +73,14 @@ small,.small{font-size:14px}
 #count{width:168px;height:168px;border-radius:50%;font-size:22px;background:var(--leaf);color:#fff;border-width:4px;align-self:center;position:relative}
 #count.rest{background:#7fae97}
 #count b{display:block;font-size:44px;line-height:1}
+#count span{display:block}
 .feeders{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
 .feeders .n{font:700 34px/1 var(--display)}
 .feeders .pm{display:flex;gap:6px;justify-content:center;margin-top:6px}
 .feeders .pm button{min-width:48px;padding:6px}
+.feeders.four .pm{flex-direction:column-reverse;align-items:center}
+.swatch{width:68px;height:68px;border-radius:50%;border-width:4px;padding:0}
+.swatch[aria-pressed="true"]{outline:5px solid var(--lantern);outline-offset:3px}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 .ar{font-size:26px;line-height:2;direction:rtl;text-align:right;font-family:"Noto Naskh Arabic","Geeza Pro","Segoe UI",Tahoma,serif}

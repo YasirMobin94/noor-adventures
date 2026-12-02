@@ -35,7 +35,8 @@
       boxesOpened: 0, wild: 0,
       owned: ['daisies'], placed: {},
       cards: [], almanac: [], visited: [],
-      settings: { sound: true, sessionMin: 15, mode: 'child' },
+      settings: { sound: true, sessionMin: 15, mode: 'child', look: 0, boxBar: false },
+      finale: false,
       stats: { sessions: 0 }
     };
   }
@@ -181,6 +182,9 @@
     d.settings.sound = st.sound !== false;
     d.settings.sessionMin = SESSION_CHOICES.indexOf(st.sessionMin) >= 0 ? st.sessionMin : 15;
     d.settings.mode = st.mode === 'review' ? 'review' : 'child';
+    d.settings.look = int(st.look, 0, 3);
+    d.settings.boxBar = st.boxBar === true;                       // the countdown to a box stays hidden from the child unless a grown-up shows it
+    d.finale = s.finale === true && QUESTS.every(function (q) { return d.quests[q].stage === 'done'; });
     d.stats.sessions = int(s.stats && s.stats.sessions, 0, 1e6);
     return d;
   }

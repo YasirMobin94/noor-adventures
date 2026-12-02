@@ -191,3 +191,14 @@ test('session limit is off at zero and due at the chosen minute', () => {
   assert.equal(C.sessionDue(0, 15 * 60000 - 1, 15), false);
   assert.equal(C.sessionDue(0, 15 * 60000, 15), true);
 });
+
+test('colour choice, box-countdown setting and the finale flag validate safely', () => {
+  const s = C.validate({ v: 2, settings: { look: 9, boxBar: 'yes' }, finale: true });
+  assert.equal(s.settings.look, 3);
+  assert.equal(s.settings.boxBar, false);
+  assert.equal(s.finale, false, 'the ending cannot be marked seen before all three quests are done');
+  const d = C.newState(0); C.QUESTS.forEach(q => C.completeQuest(d, q)); d.finale = true; d.settings.look = 2; d.settings.boxBar = true;
+  const back = C.parse(C.serialize(d));
+  assert.equal(back.finale, true); assert.equal(back.settings.look, 2); assert.equal(back.settings.boxBar, true);
+  assert.equal(C.newState(0).settings.boxBar, false, 'the countdown to a box is hidden from the child by default');
+});

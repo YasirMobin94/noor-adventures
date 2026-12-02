@@ -7,7 +7,7 @@ It exists to test the play loop with families. It is not the production game and
 
 | Stage | Reached | Why |
 | --- | --- | --- |
-| Prototype-ready | Yes | Builds reproducibly; 18 rule tests and 27 browser checks pass |
+| Prototype-ready | Yes | Builds reproducibly; 19 rule tests and 52 browser checks pass |
 | Family-test-ready | No | Needs a device check, consent forms, and either reviewed content or an agreed test script |
 | Store-submission-ready | No | No native build, billing, policies or signed release |
 | Publicly released | No | |
@@ -18,8 +18,8 @@ Requires Node 22 or later. No packages to install.
 
 ```
 node build.mjs                      # writes dist/index.html, prints its size and hash
-node --test tests/core.test.mjs     # 18 rule tests
-python3 tests/browser_check.py      # 27 end-to-end checks; needs Playwright for Python and Google Chrome
+node --test tests/core.test.mjs     # 19 rule tests
+python3 tests/browser_check.py      # 52 end-to-end checks; needs Playwright for Python and Google Chrome
 ```
 
 The build is deterministic: the same sources give the same `dist/index.html` bytes. It fails if a content record is
@@ -46,6 +46,17 @@ marked approved while any required field is missing.
   gifts in a fixed order. The 100 threshold is a game rule.
 - **Saves.** Version 2 JSON with a checksum and one backup slot. Version 1 saves migrate; their merged count is kept
   as `legacyCount` and is never shown under a phrase.
+
+## Writing and child-experience rules
+
+- **Story.** Tonight is the garden supper. Each quest gets one thing ready, and the friends gather at dusk when all three are done.
+- **Lines.** One idea per line, 12 words or fewer per sentence (the browser pass checks this), feelings named aloud.
+- **Thanks, not prizes.** Friends thank the child for what the child did. No reward is promised before helping.
+- **Hints grow.** Asking a friend again gets a clearer hint. Nothing is ever called wrong.
+- **The bench.** The child sees this sitting's count and a "Breathe" pace cue. The running total and the countdown to a box sit in the grown-ups area; a grown-up can show the countdown.
+- **Stopping.** A heads-up two minutes before the limit, then a goodnight step. Nothing is lost by stopping.
+
+These follow published child-development principles and have not been reviewed by a child psychologist or tried with a child.
 
 ## Limitations
 

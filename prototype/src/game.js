@@ -18,7 +18,7 @@
   var store, persistent = true;
   try { store = window.localStorage; store.setItem('garden.probe', '1'); store.removeItem('garden.probe'); }
   catch (e) { store = C.memoryStorage(); persistent = false; }
-  var S, rt = { dir: 0, target: null, face: 1, walk: 0, cam: 0, dusk: 0, sc: 1, last: 0, savedAt: 0, queue: [], countRt: {}, phrase: 'd1', feed: [0, 0, 0] };
+  var S, rt = { dir: 0, target: null, face: 1, walk: 0, cam: 0, dusk: 0, sc: 1, last: 0, savedAt: 0, queue: [], countRt: {}, phrase: 'd1', feed: [0, 0, 0], rep: {}, hints: {}, sit: { d1: 0, d2: 0, d3: 0 } };
 
   /* ---------- small helpers ---------- */
   function el(tag, props, kids) {
@@ -75,7 +75,7 @@
     if (!l) { speech.hidden = true; rt.speaking = false; var d = rt.done; rt.done = null; if (d) d(); return; }
     rt.speaking = true; speech.hidden = false;
     var buttons = l.choices ? l.choices.map(function (c) {
-      return btn(c[0], function () { rt.queue = (c[1] || []).concat(rt.queue); nextLine(); }, 'primary');
+      return btn(c[0], function () { if (c[2]) c[2](); rt.queue = (c[1] || []).concat(rt.queue); nextLine(); }, 'primary');
     }) : [btn(rt.queue.length ? 'Next' : 'OK', nextLine, 'primary')];
     speech.replaceChildren(el('div', { class: 'who', text: l.who }), p(l.text), el('div', { class: 'row' }, buttons));
     buttons[0].focus({ preventScroll: true });
@@ -87,30 +87,53 @@
     if (q.water.stage === 'seek') h = S.inv.can ? 'Bring the watering can back to Amal.' : 'Find the watering can by the old well.';
     else if (q.seeds.stage === 'seek') h = 'Help Tariq share the seeds.';
     else if (q.lanterns.stage === 'seek') h = S.inv.found.length < 3 ? 'Find the missing lanterns: ' + S.inv.found.length + ' of 3.' : 'Take the lanterns to Auntie Hana.';
-    else if (C.QUESTS.every(function (k) { return q[k].stage === 'done'; })) h = 'Decorate the plots, or rest at the bench.';
-    else h = 'Friends along the path could use a hand.';
+    else if (C.QUESTS.every(function (k) { return q[k].stage === 'done'; })) h = S.finale ? 'The garden supper is on. Stay, decorate, or rest.' : 'Decorate the plots, or rest at the bench.';
+    else h = 'Tonight is the garden supper. Friends are getting ready.';
     $('hint').textContent = h;
     $('banner').hidden = S.settings.mode !== 'review';
   }
 
-  /* ---------- quests ---------- */
+  /* ---------- story and quests ----------
+     Story spine: tonight is the garden supper, and each friend is getting one thing ready for it.
+     Writing rules: one idea per line, about ten words or fewer, concrete words, feelings named out loud.
+     Friends thank the child for what the child did, never for what the child is. No reward is promised before helping. */
+  var LOOKS = [['#1f8a8a', 'Teal'], ['#c9622f', 'Orange'], ['#6a4c93', 'Purple'], ['#2d6cdf', 'Blue']];
+  var SUPPER = { amal: 1575, tariq: 1630, hana: 1690 };
+  var THANKS = { water: 'Amal wants you to have some of her tulip bulbs. They can grow on any garden plot.',
+    seeds: 'Tariq found an old bird bath for you. It fits on any garden plot.',
+    lanterns: 'Auntie Hana kept one lantern for you. It will glow on any garden plot.' };
+  function pos(id) { return S.finale ? SUPPER[id] : P[id]; }
+  function done(k) { return S.quests[k].stage === 'done'; }
+  function allDone() { return C.QUESTS.every(done); }
+  /* A friend never says the same line twice running, and each hint is a little clearer than the last. */
+  function chat(who, key, lines) { var n = rt.rep[key] || 0; rt.rep[key] = n + 1; say([who(lines[n % lines.length])]); }
+  function hint(who, key, lines) { var n = Math.min(rt.hints[key] || 0, lines.length - 1); rt.hints[key] = n + 1; say([who(lines[n])]); }
   function finishQuest(id) {
     var r = C.completeQuest(S, id); if (!r) return;
     if (id === 'water') S.inv.can = false;
     chime(); changed(); saveNow();
     var kids = [el('div', { class: 'gift' }, [el('span', { class: 'tag game', text: 'Garden gift · game' }), el('div', {}, [icon(r.gift)]),
-      el('h3', { text: DECO[r.gift] }), p('Place it on any garden plot.')])];
+      el('h3', { text: DECO[r.gift] }), p(THANKS[id])])];
     var v = view(r.card);
     if (real(v)) kids.push(lessonCard(v));          // an unapproved lesson is simply absent
-    openPanel(DONE_TITLE[id], kids, { closeLabel: 'Lovely' });
+    openPanel(DONE_TITLE[id], kids, { closeLabel: 'Lovely', onClose: maybeFinale });
+  }
+  function maybeFinale() {
+    if (S.finale || !allDone()) return;
+    say([SIGN('The sky turns gold. The garden supper begins.'), A('You walked all the way to the well for my seedlings.'),
+      T('You shared the seeds until it was fair.'), H('And you thought about our neighbour.'),
+      H("Come and sit with us. There's room for everyone."), SIGN('Stay, decorate, or rest. The garden is yours to enjoy.')],
+      function () { S.finale = true; chime(); changed(); saveNow(); });
   }
   function talkAmal() {
     var q = S.quests.water;
-    if (q.stage === 'new') say([A(greeting() + " I'm Amal."), A("My seedlings are thirsty, and I can't find my watering can."),
-      A('I think I left it by the old well, far along the path. Could you look for it?')], function () { q.stage = 'seek'; changed(); });
-    else if (q.stage === 'seek' && !S.inv.can) say([A('The old well is far along the path, past the lantern posts.')]);
-    else if (q.stage === 'seek') say([A("You found it! Thank you. Let's water them together.")], function () { finishQuest('water'); });
-    else say([A("Look how they've grown. Thank you for helping.")]);
+    if (q.stage === 'new') say([A(greeting() + " I'm Amal. These are my seedlings."), A("They look droopy. I think they're thirsty."),
+      A("I feel worried. I can't find my watering can."), A('I had it at the old well. Could you look there?')], function () { q.stage = 'seek'; changed(); });
+    else if (q.stage === 'seek' && !S.inv.can) hint(A, 'water', ['The well is far along the path. Keep going that way.',
+      "Go past Tariq's bird feeders. Then past the tall posts.", 'Look for a little red roof. The can is beside it.']);
+    else if (q.stage === 'seek') say([A('You found it! You walked such a long way.'), A("Let's give them a drink. Slowly, like rain.")], function () { finishQuest('water'); });
+    else chat(A, 'amal', ['They stand up tall now. I named this one Pip.', 'I told Pip about you. Plants like good news.',
+      done('seeds') ? 'Tariq says the birds are back. I can hear them!' : 'Water, sun, and a bit of patience. That is the trick.']);
   }
   function useWell() {
     if (S.quests.water.stage === 'seek' && !S.inv.can) { S.inv.can = true; blip(520, 0.2); toast('You found the watering can.'); changed(); }
@@ -118,70 +141,90 @@
   }
   function talkTariq() {
     var q = S.quests.seeds;
-    if (q.stage === 'new') say([T(greeting() + " I'm Tariq."), T('The birds are hungry. I have twelve seeds and three feeders.'),
-      T('Will you help me share them, so each feeder gets the same?')], function () { q.stage = 'seek'; changed(); openSeeds(); });
-    else if (q.stage === 'seek') say([T("Let's try again. Each feeder should get the same.")], openSeeds);
-    else say([T('The birds come every day now. Thank you.')]);
+    if (q.stage === 'new') say([T(greeting() + " I'm Tariq. I look after the birds."), T("Listen. It's too quiet. They are hungry."),
+      T('I have twelve seeds and three feeders.'), T('I want it to be fair. Will you help me share?')], function () { q.stage = 'seek'; changed(); openSeeds(3); });
+    else if (q.stage === 'seek') say([T('Shall we try the seeds again? No rush.')], function () { openSeeds(3); });
+    else chat(T, 'tariq', ["Hear that? That's a thank-you song.", 'I counted nine birds today. Then I lost count.',
+      done('water') ? "Amal's flowers are open. The bees found them already." : 'Some birds remember who feeds them. I read that.']);
   }
-  function openSeeds() { rt.feed = [0, 0, 0]; renderSeeds(); }
+  function openSeeds(n) { rt.feed = []; for (var i = 0; i < n; i++) rt.feed.push(0); rt.seedTries = 0; rt.seedCounted = false; renderSeeds(); }
   function renderSeeds() {
-    var bag = 12 - rt.feed[0] - rt.feed[1] - rt.feed[2];
+    var n = rt.feed.length, bag = 12 - rt.feed.reduce(function (a, b) { return a + b; }, 0);
     if (C.seedsSolved(rt.feed, bag)) {
-      closePanel();
-      say([T("Four each. That's fair. Thank you!")], function () { finishQuest('seeds'); });
+      rt.onClose = null; closePanel();
+      if (n === 3) {
+        rt.more = false;
+        say([T("Four, four and four. That's fair!"), T('You kept moving seeds until it was even.'),
+          T('Oh! A wren just landed. Shall we try with four feeders?', [["Yes, let's try", [], function () { rt.more = true; }], ['Not now', [T("That's fine. The wren can share.")]]])],
+          function () { if (rt.more) openSeeds(4); else finishQuest('seeds'); });
+      } else say([T('Three each. Even the wren gets a fair share.'), T('That one was tricky. You worked it out.')], function () { finishQuest('seeds'); });
       return;
     }
-    var cells = rt.feed.map(function (n, i) {
-      return el('div', {}, [el('div', { class: 'small', text: 'Feeder ' + (i + 1) }), el('div', { class: 'n', text: String(n) }),
+    if (bag > 0) rt.seedCounted = false; else if (!rt.seedCounted) { rt.seedCounted = true; rt.seedTries++; }
+    var cells = rt.feed.map(function (c, i) {
+      return el('div', {}, [el('div', { class: 'small', text: 'Feeder ' + (i + 1) }), el('div', { class: 'n', text: String(c) }),
         el('div', { class: 'pm' }, [
           btn('−', function () { if (rt.feed[i] > 0) { rt.feed[i]--; renderSeeds(); } }, '', 'Take one seed back from feeder ' + (i + 1)),
           btn('+', function () { if (bag > 0) { rt.feed[i]++; blip(440, 0.1); renderSeeds(); } }, 'primary', 'Put one seed in feeder ' + (i + 1))])]);
     });
-    var msg = bag > 0 ? 'Seeds left in the bag: ' + bag : 'Every seed is out, but the feeders are not the same yet. Take one back and try again.';
-    openPanel('Share the seeds', [p('Put the same number of seeds in each feeder.'), el('div', { class: 'feeders' }, cells), el('p', { text: msg, role: 'status' })],
-      { closeLabel: 'Come back later' });
+    /* No "wrong". Tariq describes what he sees, then offers a clearer nudge only if the child is still stuck. */
+    var msg = bag > 0 ? 'Seeds left in the bag: ' + bag + '.' : rt.seedTries < 2 ? 'Hmm. Some have more and some have less. What could we move?' : 'What if every feeder had ' + (12 / n) + '?';
+    openPanel('Share the seeds', [p('Twelve seeds. ' + (n === 3 ? 'Three' : 'Four') + ' feeders. Make them the same.'),
+      el('div', { class: 'feeders' + (n === 4 ? ' four' : ''), style: 'grid-template-columns:repeat(' + n + ',1fr)' }, cells), el('p', { text: msg, role: 'status' })],
+      n === 4 ? { closeLabel: 'Stop here', onClose: function () { finishQuest('seeds'); } } : { closeLabel: 'Come back later' });
   }
   function talkHana() {
     var q = S.quests.lanterns, n = S.inv.found.length;
-    if (q.stage === 'new') say([H(greeting() + " I'm Auntie Hana."), H('Dusk is coming, and three of my lanterns have gone missing along the path.'),
-      H('If you find them, we can hang them on the posts together.')], function () { q.stage = 'seek'; changed(); });
-    else if (q.stage === 'seek' && n < 3) say([H('You have ' + n + ' of 3. Keep looking along the path.')]);
-    else if (q.stage === 'seek') say([H('All three! Wonderful.'), H("One more thing. Our neighbour's post has no lantern, and I have one spare."),
-      H('What shall we do with the spare?', [
-        ["Hang it on the neighbour's post", [H("That is kind. They will be so pleased when they come home.")]],
-        ['Ask Auntie Hana what she thinks', [H("Good thinking to ask. I think they'd love it. Let's hang it together.")]]])],
+    if (q.stage === 'new') say([H(greeting() + " I'm Auntie Hana."), H('It will be dusk soon. Our neighbours are coming for supper.'),
+      H('But three of my lanterns have wandered off!'), H('If you spot them on the path, bring them here.')], function () { q.stage = 'seek'; changed(); });
+    else if (q.stage === 'seek' && n < 3) hint(H, 'lanterns', ['You have ' + n + ' of 3. They like to hide along the path.',
+      'One is just before the garden plots. One is a little past the quiet bench.', 'And one is between the bird feeders and here. Look low, by the path.']);
+    else if (q.stage === 'seek') say([H('All three! You looked in every corner.'), H("One more thing. Our neighbour's post has no lantern."),
+      H('I have one spare. What shall we do?', [
+        ["Hang it on the neighbour's post", [H("Yes. Let's do that.")]],
+        ['Ask what Auntie Hana thinks', [H("Good idea to ask. I think they'd like it.")]]]),
+      /* A perspective question with no wrong answer: every reply is taken seriously. */
+      H("How do you think they'll feel when they come home?", [
+        ['Happy', [H('I think so too. A light says: someone thought of you.')]],
+        ['Surprised', [H('Oh, they will be! A good surprise.')]],
+        ['Cared for', [H('Yes. That is just the word. Cared for.')]]])],
       function () { finishQuest('lanterns'); });
-    else say([H('The path glows every evening now. Thank you.')]);
+    else chat(H, 'hana', ['The path glows now. Nobody will lose their way.', "Sit a while if you like. The garden isn't going anywhere.",
+      done('seeds') ? 'Tariq has counted those birds four times. He does love counting.' : 'I do like a lantern. It makes the dark friendly.']);
   }
   function takeLantern(id) {
     if (C.pickLantern(S, id)) { blip(600, 0.2); toast('Lantern ' + S.inv.found.length + ' of 3.'); changed(); }
   }
 
-  /* ---------- the quiet bench: optional counting ---------- */
-  function openBench() { renderBench(); }
+  /* ---------- the quiet bench: optional counting ----------
+     The child sees only this sitting's count and a pace cue. The running total and the countdown to a surprise box
+     live in the grown-ups area, because a visible countdown turns counting into a chase. A grown-up can switch it on. */
+  function openBench() { rt.sit = { d1: 0, d2: 0, d3: 0 }; renderBench(); }
   function renderBench() {
     var tabs = C.PHRASES.map(function (id) {
       return el('button', { type: 'button', 'aria-pressed': String(rt.phrase === id), text: phraseName(id), onclick: function () { rt.phrase = id; renderBench(); } });
     });
-    var v = view(rt.phrase), kids = [el('div', { class: 'rowwrap', role: 'group', 'aria-label': 'Choose a phrase' }, tabs)];
+    var v = view(rt.phrase), kids = [p('A quiet place. Sit for as long as you like.'), el('div', { class: 'rowwrap', role: 'group', 'aria-label': 'Choose a phrase' }, tabs)];
     if (real(v)) kids.push(lessonCard(v));
     else kids.push(el('div', { class: 'note', text: 'This phrase is waiting for review, so a plain label stands in for it. You can still practise slow, calm counting.' }));
-    kids.push(el('button', { type: 'button', id: 'count', 'data-focus': true, onclick: onCount }, [el('b', { text: String(S.counts[rt.phrase]) }), 'Tap to count']));
-    kids.push(p('One slow tap each time you say it. There is no hurry and no target.'));
-    var prog = C.boxProgress(S), bar = el('div', { class: 'bar', role: 'img', 'aria-label': 'Surprise box progress ' + prog + ' of 100' }, [el('i', { style: 'width:' + prog + '%' })]);
-    kids.push(el('div', { class: 'stack' }, [el('div', { class: 'rowwrap' }, [el('span', { class: 'tag game', text: 'Game' }), el('span', { text: 'Surprise box: ' + prog + ' of 100' })]), bar,
-      p('The surprise box is part of the game. It is not a religious reward, and 100 is not a religious number here.', 'small')]));
+    kids.push(el('button', { type: 'button', id: 'count', 'data-focus': true, onclick: onCount }, [el('b', { text: String(rt.sit[rt.phrase]) }), el('span', { id: 'countLabel', text: 'Tap' })]));
+    kids.push(p('One slow tap each time you say it. Stop whenever you like.'));
+    if (S.settings.boxBar) {
+      var prog = C.boxProgress(S);
+      kids.push(el('div', { class: 'stack' }, [el('div', { class: 'rowwrap' }, [el('span', { class: 'tag game', text: 'Game' }), el('span', { text: 'Surprise box: ' + prog + ' of 100' })]),
+        el('div', { class: 'bar', role: 'img', 'aria-label': 'Surprise box progress ' + prog + ' of 100' }, [el('i', { style: 'width:' + prog + '%' })])]));
+    }
     if (C.boxesWaiting(S) > 0) kids.push(btn('Open the surprise box', openBoxPanel, 'primary'));
     openPanel('The quiet bench', kids, { closeLabel: 'Stand up' });
   }
   function onCount() {
     var r = C.registerCount(S, rt.phrase, Date.now(), rt.countRt);
     if (!r.accepted) return;                       // resting: nothing happens and nothing is lost
-    blip(523, 0.18); changed();
-    if (r.boxEarned) { chime(); toast('A surprise box is waiting by the garden gate.'); }
+    rt.sit[rt.phrase]++; blip(523, 0.18); changed();
+    if (r.boxEarned) { chime(); toast('A surprise box has appeared by the garden gate.'); }
     renderBench();
-    var b = $('count'); b.classList.add('rest');
-    setTimeout(function () { var c = $('count'); if (c) c.classList.remove('rest'); }, C.MIN_COUNT_GAP_MS);
+    $('count').classList.add('rest'); $('countLabel').textContent = 'Breathe';   // a visible pace cue, so a resting button never looks broken
+    setTimeout(function () { var c = $('count'); if (c) { c.classList.remove('rest'); $('countLabel').textContent = 'Tap'; } }, C.MIN_COUNT_GAP_MS);
   }
   function openBoxPanel() {
     var r = C.openBox(S); if (!r) return;
@@ -219,6 +262,14 @@
     if (waiting > 0) kids.push(el('div', { class: 'note', text: waiting + (waiting === 1 ? ' card is' : ' cards are') + ' waiting for a qualified reviewer. Cards appear here only after approval.' }));
     openPanel('Lesson cards', kids);
   }
+  function openLook(first) {
+    var swatches = LOOKS.map(function (l, i) {
+      return el('button', { type: 'button', class: 'swatch', style: 'background:' + l[0], 'aria-label': l[1], 'aria-pressed': String(S.settings.look === i),
+        onclick: function () { S.settings.look = i; changed(); saveNow(); closePanel(); } });
+    });
+    openPanel('Pick your colour', [p(first ? 'This is you. Which colour would you like to wear?' : 'Which colour would you like to wear?'),
+      el('div', { class: 'rowwrap' }, swatches)], { closeLabel: first ? 'Keep this one' : 'Close' });
+  }
   function openMap() {
     var rows = LAND.map(function (l) {
       var seen = S.visited.indexOf(l[0]) >= 0;
@@ -226,20 +277,24 @@
         seen ? btn('Walk there', function () { rt.target = l[1]; closePanel(); }) : null]);
     });
     openPanel('Map', [el('div', { class: 'note', text: 'You are in Willow Garden. Places appear here once you have found them.' }), el('div', { class: 'stack' }, rows),
+      btn('Change my colour', function () { openLook(false); }, 'quiet'),
       el('h3', { text: 'Further along' }), p('Riverside Village and Hill Orchard are not built yet. This prototype has one area.', 'small')]);
   }
 
   /* ---------- session end and the grown-ups area ---------- */
-  function sessionEnd() {
-    rt.sessionShown = true; saveNow();
-    openPanel('A good place to stop', [p('Your garden is saved and will be just as you left it.'),
-      btn('Finish for now', function () { closePanel(); rest(); }, 'primary'),
-      btn('A grown-up can add more time', function () { gate(function () { rt.sessionStart = Date.now(); rt.sessionShown = false; }, sessionEnd); }, 'quiet')], { noClose: true });
+  /* Ending play: a heads-up two minutes before, then the limit belongs to the garden ("getting sleepy"), not to the child.
+     Stopping is a small goodnight step, never a penalty, and nothing is lost by it. */
+  function sessionEnd() { rt.sessionShown = true; saveNow(); say([SIGN('The garden is getting sleepy.'), SIGN('It will stay just as you left it.')], sessionPanel); }
+  function moreTime() { rt.sessionStart = Date.now(); rt.sessionShown = false; rt.warned = false; }
+  function sessionPanel() {
+    openPanel('Time to rest', [p('Everything is saved. Nothing is lost by stopping.'),
+      btn('Say goodnight to the garden', function () { closePanel(); rest(); }, 'primary'),
+      btn('A grown-up can add more time', function () { gate(moreTime, sessionPanel); }, 'quiet')], { noClose: true });
   }
   function rest() {
     rt.resting = true; restEl.hidden = false;
-    restEl.replaceChildren(el('h2', { text: 'See you next time' }), p('Your garden is saved.'),
-      btn('Grown-ups: keep playing', function () { gate(function () { rt.resting = false; restEl.hidden = true; rt.sessionStart = Date.now(); rt.sessionShown = false; }); }));
+    restEl.replaceChildren(el('h2', { text: 'Goodnight, garden' }), p('See you next time. Everything is saved.'),
+      btn('Grown-ups: keep playing', function () { gate(function () { rt.resting = false; restEl.hidden = true; moreTime(); }); }));
   }
   function gate(then, onCancel) {
     var a = 4 + Math.floor(Math.random() * 6), b = 4 + Math.floor(Math.random() * 6), passed = false;
@@ -263,6 +318,7 @@
     })));
     var tally = el('table', {}, [tr(['Phrase', 'Logged'], true)].concat(C.PHRASES.map(function (id) { return tr([phraseName(id), S.counts[id]]); }),
       S.legacyCount ? [tr(['Earlier merged count (old save)', S.legacyCount])] : [], [tr(['All phrases', C.totalCount(S)]),
+        tr(['Counts toward the next surprise box', C.boxProgress(S) + ' of ' + C.BOX_EVERY]),
         tr(['Surprise boxes opened / waiting', S.boxesOpened + ' / ' + C.boxesWaiting(S)]),
         tr(['Family milestones reached', S.almanac.map(function (a) { return a.mark.toLocaleString('en-GB'); }).join(', ') || 'None yet'])]));
     var saveText = el('textarea', { id: 'saveText', readonly: true, 'aria-label': 'Save text', hidden: true });
@@ -274,10 +330,12 @@
       el('div', { class: 'note', text: 'Prototype for supervised testing. The art is placeholder. Nothing religious in this build has been reviewed or approved by a scholar, so the child build shows plain stand-in text instead.' }),
       choice('Sound', [[true, 'On'], [false, 'Off']], S.settings.sound, function (v) { S.settings.sound = v; }),
       p('This build has no music. Sounds are short tones only.', 'small'),
-      choice('Session length', C.SESSION_CHOICES.map(function (m) { return [m, m ? m + ' min' : 'No limit']; }), S.settings.sessionMin, function (v) { S.settings.sessionMin = v; rt.sessionStart = Date.now(); rt.sessionShown = false; }),
+      choice('Session length', C.SESSION_CHOICES.map(function (m) { return [m, m ? m + ' min' : 'No limit']; }), S.settings.sessionMin, function (v) { S.settings.sessionMin = v; moreTime(); }),
       p('When time is up the game waits for a pause, saves, and suggests stopping. Nothing is lost by stopping or by staying away.', 'small'),
       choice('Build mode', [['child', 'Child build'], ['review', 'Reviewer preview']], S.settings.mode, function (v) { S.settings.mode = v; }),
       p('Child build shows approved content only. Reviewer preview shows drafts under a red banner, for adults checking the content.', 'small'),
+      choice('Countdown to the surprise box', [[false, 'Hidden from the child'], [true, 'Shown at the bench']], S.settings.boxBar, function (v) { S.settings.boxBar = v; }),
+      p('Hidden by default. A visible countdown can turn counting into a chase for the box. The box still arrives at each 100 logged counts either way.', 'small'),
       el('h3', { text: 'Content review status' }), content,
       el('h3', { text: 'Counting record' }), tally,
       p('The box at each 100 logged counts is a game rule. Tallies are kept per phrase and are not combined to stand for any narrated practice. Nothing here measures sincerity, acceptance or reward.', 'small'),
@@ -361,8 +419,8 @@
   function post(x, h) { g.fillStyle = '#4a3b2a'; rr(x - 2.5, GROUND - h, 5, h + 8, 1); rr(x - 2.5, GROUND - h, 16, 4, 2); }
   function things() {
     var q = S.quests, list = [
-      { id: 'gate', x: P.gate + 46, label: 'Read the signpost', go: openMap }, { id: 'amal', x: P.amal, label: 'Talk to Amal', go: talkAmal },
-      { id: 'tariq', x: P.tariq, label: 'Talk to Tariq', go: talkTariq }, { id: 'hana', x: P.hana, label: 'Talk to Auntie Hana', go: talkHana },
+      { id: 'gate', x: P.gate + 46, label: 'Read the signpost', go: openMap }, { id: 'amal', x: pos('amal'), label: 'Talk to Amal', go: talkAmal },
+      { id: 'tariq', x: pos('tariq'), label: 'Talk to Tariq', go: talkTariq }, { id: 'hana', x: pos('hana'), label: 'Talk to Auntie Hana', go: talkHana },
       { id: 'bench', x: P.bench, label: 'Sit on the bench', go: openBench },
       { id: 'well', x: P.well, label: q.water.stage === 'seek' && !S.inv.can ? 'Pick up the watering can' : 'Look in the well', go: useWell }];
     P.plots.forEach(function (x, i) { list.push({ id: 'plot' + i, x: x, label: 'Decorate this plot', go: function () { openPlot(i); } }); });
@@ -418,15 +476,20 @@
     g.fillStyle = '#6b4f35'; rr(P.well - 24, GROUND - 66, 5, 42, 1); rr(P.well + 19, GROUND - 66, 5, 42, 1);
     g.fillStyle = '#b5533c'; g.beginPath(); g.moveTo(P.well - 36, GROUND - 62); g.lineTo(P.well, GROUND - 88); g.lineTo(P.well + 36, GROUND - 62); g.fill();
     if (!S.inv.can && q.water.stage !== 'done') { g.fillStyle = '#4f9bb8'; rr(P.well - 62, GROUND - 14, 20, 18, 4); g.fillRect(P.well - 44, GROUND - 10, 12, 3); g.strokeStyle = '#4f9bb8'; g.lineWidth = 3; g.beginPath(); g.arc(P.well - 52, GROUND - 14, 8, Math.PI, 0); g.stroke(); }
-    person(P.amal, { h: 48, tunic: '#f2c230', scarf: '#3f8f5f', skin: '#c68e63', face: -1 });
-    person(P.tariq, { h: 50, tunic: '#3a7bd5', skin: '#8d5a3b', hair: '#2b2b2b' });
-    person(P.hana, { h: 62, tunic: '#7a4b8a', scarf: '#e9c46a', skin: '#b97a56', face: -1 });
+    if (S.finale) {                                                                                                  // the garden supper
+      g.fillStyle = '#b5533c'; oval(1632, GROUND + 15, 96, 9); g.fillStyle = '#8a6d4b'; rr(1594, GROUND - 6, 76, 7, 2); rr(1601, GROUND, 5, 10, 1); rr(1658, GROUND, 5, 10, 1);
+      [[1611, '#e4572e'], [1632, '#f2c230'], [1653, '#3f8f5f']].forEach(function (b) { g.fillStyle = '#f6e7c1'; oval(b[0], GROUND - 8, 8, 3); g.fillStyle = b[1]; circ(b[0], GROUND - 10, 3); });
+      lamp(1632, GROUND - 28, true);
+    }
+    person(pos('amal'), { h: 48, tunic: '#f2c230', scarf: '#3f8f5f', skin: '#c68e63', face: -1 });
+    person(pos('tariq'), { h: 50, tunic: '#3a7bd5', skin: '#8d5a3b', hair: '#2b2b2b' });
+    person(pos('hana'), { h: 62, tunic: '#7a4b8a', scarf: '#e9c46a', skin: '#b97a56', face: -1 });
     var near = rt.near;
     if (near && !rt.speaking && !rt.panel) { var by = GROUND - 96 - (reduced ? 0 : Math.sin(t / 260) * 4); g.fillStyle = '#f0a23b'; g.strokeStyle = '#16323a'; g.lineWidth = 2;
       g.beginPath(); g.moveTo(near.x - 9, by); g.lineTo(near.x + 9, by); g.lineTo(near.x, by + 12); g.closePath(); g.fill(); g.stroke(); }
     var moving = rt.movingNow, px = S.player.x;
     if (S.inv.can) { g.fillStyle = '#4f9bb8'; rr(px + rt.face * 12 - 6, GROUND - 14, 12, 12, 3); }
-    person(px, { h: 44, tunic: '#1f8a8a', skin: '#a8714b', hair: '#3a2a1e', swing: moving && !reduced ? Math.sin(rt.walk) * 3 : 0 });
+    person(px, { h: 44, tunic: LOOKS[S.settings.look][0], skin: '#a8714b', hair: '#3a2a1e', swing: moving && !reduced ? Math.sin(rt.walk) * 3 : 0 });
     if (S.inv.found.length && q.lanterns.stage === 'seek') lamp(px - rt.face * 14, GROUND - 16, true);
     g.restore();
   }
@@ -451,7 +514,9 @@
     rt.near = best;
     LAND.forEach(function (l) { if (S.visited.indexOf(l[0]) < 0 && Math.abs(l[1] - S.player.x) < 90) { S.visited.push(l[0]); changed(); if (S.visited.length > 1) toast('Found: ' + l[2]); } });
     if ((rt.dirty && now - rt.savedAt > 400) || (rt.moved && now - rt.savedAt > 4000)) saveNow();
-    if (!busy && !rt.sessionShown && C.sessionDue(rt.sessionStart, Date.now(), S.settings.sessionMin)) sessionEnd();
+    var lim = S.settings.sessionMin;                                  // a calm heads-up two minutes before the limit
+    if (lim >= 10 && !rt.warned && !rt.sessionShown && Date.now() - rt.sessionStart >= (lim - 2) * 60000) { rt.warned = true; toast('Nearly time to rest. Finish what you are doing.', 6000); }
+    if (!busy && !rt.sessionShown && C.sessionDue(rt.sessionStart, Date.now(), lim)) sessionEnd();
     drawWorld(now);
     requestAnimationFrame(tick);
   }
@@ -502,8 +567,8 @@
     S.stats.sessions += 1;
     resize(); rt.cam = clamp(S.player.x - cv.width / rt.sc / 2, 0, W); rt.dusk = S.quests.lanterns.stage === 'done' ? 1 : 0;
     bind(); hud(); saveNow();
-    if (first) say([SIGN('Welcome to Willow Garden. Walk with the arrows, or tap where you want to go.'), SIGN('Three friends along the path could use a hand.')]);
-    else toast('Welcome back to your garden.');
+    if (first) say([SIGN('Welcome to Willow Garden.'), SIGN('Tonight is the garden supper. Friends are getting ready.'), SIGN('Walk with the arrows. Or tap where you want to go.')], function () { openLook(true); });
+    else { toast(['The garden is just as you left it.', 'Amal waves hello.', 'The birds are singing today.'][S.stats.sessions % 3]); if (allDone() && !S.finale) maybeFinale(); }
     /* Test hook for automated checks in this prototype. A store build would not ship it. */
     window.__garden = { state: function () { return S; }, core: C, warp: function (x) { S.player.x = x; rt.target = null; rt.cam = clamp(x - cv.width / rt.sc / 2, 0, W); }, act: doAct, save: saveNow, rt: rt };
     requestAnimationFrame(tick);

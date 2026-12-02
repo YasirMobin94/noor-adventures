@@ -20,7 +20,7 @@ Investment brief, financial model and playable prototype for a calm Islamic gard
 | --- | --- |
 | Customer validation | Not started. No parent, child, payment or scholar has been involved |
 | Religious content | Nothing approved. The child build shows plain stand-in text only |
-| Prototype | Prototype-ready. 18 rule tests and 27 browser checks pass. Not tested on a real device or with a child |
+| Prototype | Prototype-ready. 19 rule tests and 52 browser checks pass. Not tested on a real device or with a child |
 | Production game | Does not exist. Recommended engine is Godot 4.7, unverified by any build |
 
 ## Run it
@@ -30,8 +30,8 @@ Requires Node 22 or later and Python 3. Nothing to install for the build or the 
 ```
 cd prototype
 node build.mjs                      # writes dist/index.html
-node --test tests/core.test.mjs     # 18 rule tests
-python3 tests/browser_check.py      # 27 end-to-end checks; needs Playwright for Python and Google Chrome
+node --test tests/core.test.mjs     # 19 rule tests
+python3 tests/browser_check.py      # 52 end-to-end checks; needs Playwright for Python and Google Chrome
 
 cd ../model
 python3 model.py                    # prints seven scenarios, writes model_out.json and financial-model.csv
