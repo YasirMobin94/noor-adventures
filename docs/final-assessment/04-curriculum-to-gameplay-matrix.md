@@ -48,7 +48,7 @@ These six cover the prologue and the first island, which together form the verti
 | 7 The Unmarked Islet | H7 wanting for others what you want for yourself | [Bukhari 13](https://sunnah.com/bukhari:13), topic checked | Sharing out the best timber |
 | | H8 thanking people | Reviewer to select | The opening of the rest house |
 
-Eight sources were topic checked. Ten items have no source proposed and wait for the reviewer.
+Eight source pages were topic checked, covering nine items. The other fifteen have no source proposed and wait for the reviewer.
 
 ## Rules for every item
 

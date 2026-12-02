@@ -73,7 +73,7 @@ Written 3 December 2026 for "The Little Dhow". **Status: proposed. None of this 
 ### 8. Drop anchor (14:00 to 15:00)
 
 - **The child does:** taps the anchor.
-- **On screen:** the logbook's first page, with two of its marks filled. Eight shells. A stall on the quay selling pennants.
+- **On screen:** the logbook's first page, with two of its marks filled. Five shells. A stall on the quay selling pennants.
 - **Lines:** Nana: "Good first morning. The island will keep till you're ready."
 - **Stopping point:** the game saves. The child can stop here or go ashore.
 
