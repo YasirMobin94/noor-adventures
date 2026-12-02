@@ -9,7 +9,11 @@ Snapshot of the live brief as of 2 December 2026. "Noor Adventures" is a working
 
 The three links are private to the owner until shared.
 
-## Round 2 update: read this first
+## Final assessment: read this first
+
+On 3 December 2026 the founder set a learning-first vision: a 3D adventure in which duas, adhkar and hadith are central. The current position is in `docs/final-assessment/`, starting with its README. This brief and the round 2 update below are kept as the record. Round 2's recommendations are superseded.
+
+## Round 2 update, superseded
 
 A second, more sceptical review on 2 December 2026 changed several positions in this brief. The detail is in `assessment-round-2.md`.
 

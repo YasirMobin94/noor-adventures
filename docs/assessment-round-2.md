@@ -1,5 +1,7 @@
 # Round 2 assessment: audience, assumptions and recommendation
 
+> **Superseded on 3 December 2026.** The founder's learning-first vision replaced this direction. The current position is in `docs/final-assessment/`. This document is kept unchanged below as part of the record.
+
 Written 2 December 2026 by Claude, an AI model. No parent, child, scholar or buyer has been consulted. Everything below is desk analysis and design judgment unless a source is linked.
 
 ## The short version

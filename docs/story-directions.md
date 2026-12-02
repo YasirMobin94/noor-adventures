@@ -1,5 +1,7 @@
 # Three story directions
 
+> **Superseded on 3 December 2026.** The founder's learning-first vision replaced this direction. The current position is in `docs/final-assessment/`. This document is kept unchanged below as part of the record.
+
 Written 2 December 2026. These are three different games, not three coats of paint on one garden. Each has a different feeling at its centre, a different main action and a different reason to come back. The scores at the end are design judgments. They are not evidence of demand.
 
 All three are written for ages 6 and 7, with every line spoken aloud and no reading needed. All three have a real ending. None uses danger, timers, losing or rewards for worship.

@@ -1,5 +1,7 @@
 # Concept test plan
 
+> **Superseded on 3 December 2026.** The founder's learning-first vision replaced this direction. The current position is in `docs/final-assessment/`. This document is kept unchanged below as part of the record. The testing method and note sheets still apply; the three stories do not.
+
 Written 2 December 2026. Nothing in this plan has been run. No family has been contacted, and none may be until the founder authorises it.
 
 ## What the test is for

@@ -1,5 +1,7 @@
 # Story bible: The Garden of Little Wonders
 
+> **Superseded on 3 December 2026.** The founder's learning-first vision replaced this direction. The current position is in `docs/final-assessment/`. This document is kept unchanged below as part of the record.
+
 Written 2 December 2026 for ages 6 and 7. This is a design document. No child has seen the story, and no religious wording in it is approved. The playable scenes are in `playable-script.md`.
 
 ## A. The pitch

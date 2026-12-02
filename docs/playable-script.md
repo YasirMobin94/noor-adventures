@@ -1,5 +1,7 @@
 # Playable script: the opening ten minutes and chapter 1
 
+> **Superseded on 3 December 2026.** The founder's learning-first vision replaced this direction. The current position is in `docs/final-assessment/`. This document is kept unchanged below as part of the record.
+
 Written 2 December 2026 for "The Garden of Little Wonders", ages 6 and 7. Nothing here has been played by a child. Times are estimates.
 
 ## How to read this
