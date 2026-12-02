@@ -9,6 +9,19 @@ Snapshot of the live brief as of 2 December 2026. "Noor Adventures" is a working
 
 The three links are private to the owner until shared.
 
+## Round 2 update: read this first
+
+A second, more sceptical review on 2 December 2026 changed several positions in this brief. The detail is in `assessment-round-2.md`.
+
+- **Audience.** Ages 6 and 7, in English, in the UK first. Ages 6 to 9 is two audiences.
+- **Story.** A new story, "The Garden of Little Wonders", replaces the garden supper. See `story-bible.md` and `playable-script.md`.
+- **Gifts for dhikr.** Recommended for removal. The decision is the founder's and a reviewer's.
+- **Business model.** Test a one-off purchase with a free first chapter before any subscription.
+- **Next step.** A concept test with 8 to 10 children, using the kit in `concept-tests/`. The Android build is paused until then.
+- **Validation criteria.** Those in this brief are replaced by `concept-test-plan.md`.
+
+Everything below is kept as the record of how the project reached this point.
+
 ## Decision: 2D, as a phone and tablet app, with no hires
 
 **GO, in small steps, at near-zero cash.** With no money to spend, the game is built in 2D with web technology and released as an Android app first, with the same game on the web as a try-it link. The verdict further down was written for a build that put £100,000 or more at risk. With about £300 a year at risk, the right move is to keep building and test each step with families.
