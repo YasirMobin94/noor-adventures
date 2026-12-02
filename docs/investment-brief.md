@@ -9,18 +9,42 @@ Snapshot of the live brief as of 2 December 2026. "Noor Adventures" is a working
 
 The three links are private to the owner until shared.
 
-## Decision: 2D, on the web, with no hires
+## Decision: 2D, as a phone and tablet app, with no hires
 
-**GO, in small steps, at near-zero cash.** With no money to spend, the game is built in 2D as a web game and released without app stores at first. The verdict further down was written for a build that put £100,000 or more at risk. With about £300 a year at risk, the right move is to keep building and test each step with families.
+**GO, in small steps, at near-zero cash.** With no money to spend, the game is built in 2D with web technology and released as an Android app first, with the same game on the web as a try-it link. The verdict further down was written for a build that put £100,000 or more at risk. With about £300 a year at risk, the right move is to keep building and test each step with families.
 
 Claude can build it. Nobody can be 100% confident it will succeed before families have played it.
 
 ### Why this route
 
 - **2D costs nothing extra.** The prototype is already 2D and all its art is drawn in code. 3D needs a character artist.
-- **The web needs no engineer and no store account.** A web game can be built and tested from start to finish without a phone build or a store submission.
-- **Almost no cash is at risk.** About £300 a year for a domain and small tools. Free tiers exist on common static hosts.
-- **Stores can come later.** The same web game can be wrapped as an Android app once there is revenue.
+- **One codebase, two ways in.** The game is written once in web technology, which can be built and tested without hires. It is then packaged as an Android app with the game inside it, so it works offline and sits on the home screen.
+- **Almost no cash is at risk.** About £300 a year for a domain and small tools, plus Google's one-off $25 developer fee. Free tiers exist on common static hosts.
+- **iPhone and iPad come second.** Apple charges about $99 a year and needs a Mac-based build, and Apple can reject apps that feel like a wrapped website. It follows as soon as the Android app works on real devices.
+
+### App or web: what the research says
+
+The founder's instinct is right: release it as an app. The web version stays as a link for trying the game and for playtests. Researched 2 December 2026.
+
+| Question | Finding | Source |
+| --- | --- | --- |
+| What do young children play on? | Mostly tablets. 76% of UK 5 to 7 year-olds use one. In the US, 58% have their own tablet by age 4. In Germany, 42% of 6 to 9 year-olds own a tablet and 17% a smartphone | [Ofcom](https://www.ofcom.org.uk/media-use-and-attitudes/media-habits-children/a-window-into-young-childrens-online-worlds), [Common Sense Media, 2025](https://www.commonsensemedia.org/press-releases/digital-childhood-starts-at-age-two-landmark-study-shows-evolution-of-young-childrens-media-use), [Bitkom, December 2024](https://www.bitkom.org/index%2ephp/Presse/Presseinformation/Ab-10-Jahren-haben-meisten-Kinder-eigenes-Smartphone) |
+| iPhone or Android? | It differs by country. iPhones are about 51% of UK phones and 65% of Canadian phones. Android is 60 to 70% in Germany. The US and Australia were not checked | Statcounter, mid-2026: [UK](https://gs.statcounter.com/os-market-share/mobile/united-kingdom), [Germany](https://gs.statcounter.com/os-market-share/mobile/germany) |
+| Which tablets do children have? | Buying guides name iPads and Amazon Fire Kids tablets most often. No ownership survey by brand was found | [Tom's Guide, 2026](https://tomsguide.com/best-picks/best-tablets-for-kids) |
+| Can a web game keep a child's garden? | Not reliably on iPhone and iPad. Safari clears a site's saved data after seven days of browser use without a visit, unless the site was added to the home screen | [Ionic on WebKit's storage policy](https://ionic.io/blog/is-apple-trying-to-kill-pwas) |
+| Can a supervised child open a web game? | Usually. A parent who chose "Only allow approved sites" in Family Link must approve the site first | [Google Family Link help](https://support.google.com/families/answer/7680868) |
+| What does Google Play ask of a new solo developer? | $25 once, then a closed test with at least 12 testers opted in for 14 days running before public release | [Play Console help](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en-GB) |
+| Does Google accept a game built with web technology? | Yes, when the game is inside the app. A children's app that only shows a website is not allowed | [Google Play Families policy](https://support.google.com/googleplay/android-developer/answer/9893335) |
+| What about Amazon Fire tablets? | They have no Google Play. Amazon's own store takes the same Android file, and its developer account is free | [Amazon Appstore docs](https://developer.amazon.com/docs/app-submission/submitting-apps-to-amazon-appstore) |
+| What does Apple ask? | About $99 a year. Reviewers reject apps that feel like a wrapped website, under guideline 4.2 | [Apple review guidelines](https://developer.apple.com/support/downloads/terms/app-review-guidelines/App-Review-Guidelines-English-UK.pdf), [MobiLoud, 2026](https://www.mobiloud.com/blog/app-store-review-guidelines-webview-wrapper) |
+
+- **An app is where saves are safe.** A garden lost after a week away would break the promise that staying away costs nothing.
+- **One Android build reaches two stores.** Google Play costs $25 once. Amazon's store is free and reaches Fire tablets.
+- **The 12-tester rule fits the plan.** The first test families can be the 12 testers.
+- **iPhone and iPad cannot wait long.** About half of UK phones and two-thirds of Canadian phones are iPhones. Until that app exists, those families use the web link, added to the home screen.
+- **Android needs no hire.** The app is the web game bundled inside a thin Android shell, and GitHub's build service can produce the installable file. This is untested: the first build can only run once the repository exists.
+- **Claude cannot test on a phone or tablet.** The founder installs each test build on an Android device and reports what happens.
+- **Still unknown:** which devices the target families' children actually use. The first parent conversations should ask.
 
 ### What it can earn
 
@@ -35,10 +59,10 @@ This assumes the founder contacts 20 madrasas, six creators post without payment
 ### What still needs the founder: no money, some time
 
 1. Create the empty GitHub repository, so the work is backed up.
-2. Play the prototype on a phone for five minutes and report what happens. That is the first test on a real device.
+2. Play the prototype on a phone for five minutes and report what happens. That is the first test on a real device. Later, install each Android test build and do the same.
 3. Show it to five known families, with a parent beside each child.
 4. Ask one qualified person, such as an imam or madrasa teacher, to review the religious content as a volunteer.
-5. Later, record the friends' voices on a phone, and open a payment account when it is time to charge.
+5. Later, record the friends' voices on a phone, open a Google Play developer account ($25, one-off) before the family test, and open a payment account when it is time to charge.
 
 ### Two rules that do not bend
 

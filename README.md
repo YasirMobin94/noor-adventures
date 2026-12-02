@@ -2,7 +2,7 @@
 
 Investment brief, financial model and playable prototype for a calm Islamic garden adventure for children aged 6 to 9.
 
-**Decision: build it in 2D as a web game, with no hires and near-zero cash, in small steps tested with families.** A funded build is not supported by the evidence; a zero-budget one risks little but time. Read `docs/investment-brief.md` first.
+**Decision: build it in 2D with web technology and release it as an Android app first, with a web link for trying it, no hires and near-zero cash, in small steps tested with families.** iPhone and iPad follow. A funded build is not supported by the evidence; a zero-budget one risks little but time. Read `docs/investment-brief.md` first.
 
 "Noor Adventures" is a working title. The brief recommends replacing it before any public test, because it collides with two existing children's Islamic brands.
 
@@ -22,7 +22,7 @@ Investment brief, financial model and playable prototype for a calm Islamic gard
 | Customer validation | Not started. No parent, child, payment or scholar has been involved |
 | Religious content | Nothing approved. The child build shows plain stand-in text only |
 | Prototype | Prototype-ready. 19 rule tests and 52 browser checks pass. Not tested on a real device or with a child |
-| Production game | Does not exist. Recommended engine is Godot 4.7, unverified by any build |
+| Production game | Does not exist. Route: the 2D web codebase packaged as an Android app. No Android build has been made or run |
 
 ## Run it
 
