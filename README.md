@@ -2,7 +2,7 @@
 
 Investment brief, financial model and playable prototype for a calm Islamic garden adventure for children aged 6 to 9.
 
-**Current position, 3 December 2026: a conditional go for one vertical slice of an Islamic learning adventure in Unity 3D, capped at about £7,000. No commitment to full production yet.** Read `docs/final-assessment/README.md` first. Earlier rounds are kept and marked as superseded. Demand, learning and profit are all unproven.
+**Current position, 3 December 2026: build a small, complete, purchasable one-island game of "The Little Dhow", an Islamic learning adventure in Unity 3D, then run a market test. Estimated at about £15,200. Unity access is not yet established and no game code exists.** Read `docs/final-assessment/README.md`, then `11-mvp-delivery-plan.md`. Earlier rounds are kept and marked as superseded. Demand, learning and profit are all unproven.
 
 "Noor Adventures" is a working title. The brief recommends replacing it before any public test, because it collides with two existing children's Islamic brands.
 
@@ -20,6 +20,7 @@ Investment brief, financial model and playable prototype for a calm Islamic gard
 | `concept-tests/` | The test kit: one web page with three comparable story packages, and its check |
 | `docs/investment-brief.md` | Verdict, corrected concept, competitor evidence, religious and child-experience corrections, market model, validation plan, feasibility, research instruments. Snapshot of 2 December 2026 |
 | `model/` | `model_v3.py` is the current economics. `model.py` is the earlier model, kept as the record |
+| `game/` | The Unity project. Today it holds only an access check that has never been compiled |
 | `prototype/` | Willow Garden browser prototype: source, tests, build script, built page |
 | `prototype-3d/` | A 3D test of the same garden: one HTML file of plain WebGL, no libraries, with a load check |
 

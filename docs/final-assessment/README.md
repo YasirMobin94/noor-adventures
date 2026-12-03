@@ -13,7 +13,7 @@ Written 3 December 2026. This folder is the current position of the project. It 
 5. **This is the realistic cost.** About £7,000 for the first playable slice. About £43,500 in cash to finish if the founder leads the build, plus about 2,400 hours of the founder's time. About £128,000 with a hired lead.
 6. **This is what evidence supports it.** Research supports the general methods. Parents pay for Islamic children's products. Unity suits the game. Eight proposed sources were checked for subject.
 7. **These are the remaining uncertainties.** Whether children enjoy it, remember anything, and come back. Whether parents pay £20. Whether families can be reached cheaply. Whether the build is as fast as assumed. Whether a reviewer will take it on.
-8. **This is the investment decision.** A conditional go for the slice only, capped at about £7,000 and 14 weeks. No commitment to full production until the slice passes its gates. At the assumptions used, the full game does not earn back its cost in two years.
+8. **This is the investment decision.** A conditional go, first set as a slice capped at about £7,000. On 3 December the founder changed the delivery to a launchable one-island game at about £15,200, followed by a market test; see document 11. No commitment to further islands until that test passes its criteria. At the assumptions used, the full game does not earn back its cost in two years.
 
 ## Documents
 
@@ -28,9 +28,11 @@ Written 3 December 2026. This folder is the current position of the project. It 
 | `07-unity-architecture.md` | Version, licence, camera, devices, structure, content gate, Arabic, saves, privacy, testing and how AI fits |
 | `08-human-and-ai-responsibilities.md` | The smallest team, who does what, voices, the reviewer workflow and prices |
 | `09-revised-economics.md` | Four offers, three cost scenarios, results, sensitivities and the first channel |
-| `10-investment-decision.md` | The decision by category, conditions, the milestone, ceilings, gates and stop rules |
+| `10-investment-decision.md` | The decision by category, conditions, the milestone, ceilings, gates and stop rules. Its delivery route is replaced by document 11 |
+| `11-mvp-delivery-plan.md` | **The current delivery plan.** A small, complete, purchasable game of one island, then a market test: Unity access, scope, offer and price, costed milestones, launch prerequisites and decision criteria |
+| `12-reviewer-pack-first-six.md` | A pack for a qualified reviewer covering the first six items. Not yet sent |
 
-The calculation behind document 9 is `model/model_v3.py`.
+The calculation behind document 9 is `model/model_v3.py`, and behind document 11 is `model/model_mvp.py`. The untested Unity access check is in `game/`.
 
 ## What is superseded
 

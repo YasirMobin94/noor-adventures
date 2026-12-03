@@ -1,5 +1,7 @@
 # 10. Investment decision
 
+> **Delivery route updated on 3 December 2026.** The founder chose a commercially launchable one-island game and a market test in place of the vertical slice below. The verdict by category still stands. The current plan, budget and criteria are in `11-mvp-delivery-plan.md`.
+
 Written 3 December 2026 by Claude, an AI model. No parent, child, scholar, supplier or buyer has been consulted. This is a decision about what to do next with what is known. It does not say that demand, learning or profit is proven.
 
 ## Decision: CONDITIONAL GO, for the first production milestone only
