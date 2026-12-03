@@ -1,0 +1,70 @@
+# Builds the Unity project in game/ for Android on GitHub's build service.
+# It needs three repository secrets that only the repository owner can add:
+#   UNITY_LICENSE   the contents of the Unity licence file (.ulf) from a computer where Unity Hub is signed in
+#   UNITY_EMAIL     the Unity account email
+#   UNITY_PASSWORD  the Unity account password
+# Until they exist, the job reports that and stops without failing.
+name: Unity Android build
+
+on:
+  push:
+    paths:
+      - 'game/**'
+      - '.github/workflows/unity-android.yml'
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check for the Unity licence
+        id: licence
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          if [ -z "$UNITY_LICENSE" ]; then
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::The Unity licence secrets are not set yet, so nothing was built."
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check out the repository
+        if: steps.licence.outputs.present == 'true'
+        uses: actions/checkout@v4
+
+      - name: Free disk space for the Unity image
+        if: steps.licence.outputs.present == 'true'
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL || true
+
+      - name: Cache the Unity Library folder
+        if: steps.licence.outputs.present == 'true'
+        uses: actions/cache@v4
+        with:
+          path: game/Library
+          key: Library-Android-${{ hashFiles('game/Packages/manifest.json', 'game/ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: Library-Android-
+
+      - name: Build for Android
+        if: steps.licence.outputs.present == 'true'
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: game
+          unityVersion: 6000.3.8f1
+          targetPlatform: Android
+          buildMethod: LittleDhow.EditorTools.BuildScript.BuildAndroid
+          versioning: None
+          allowDirtyBuild: true
+
+      - name: Keep the installable file
+        if: steps.licence.outputs.present == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: little-dhow-access-check-android
+          path: build
+          if-no-files-found: error
