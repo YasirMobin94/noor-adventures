@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Story concept test kit</title>
+<style>
+:root{--ink:#243033;--soft:#5b6a6c;--paper:#fbf7ee;--card:#fffdf7;--leaf:#4e8a57;--line:#e3dccb;--lantern:#f2c14e}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:480px;margin:0 auto;padding:14px 14px 40px}
+h1{font-size:1.35rem;margin:6px 0 4px}
+h2{font-size:1.1rem;margin:0}
+p{margin:8px 0}
+.note{color:var(--soft);font-size:.92rem}
+button{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;min-height:48px;padding:8px 14px;cursor:pointer;touch-action:manipulation}
+button[aria-pressed="true"],button.on{background:var(--leaf);border-color:var(--leaf);color:#fff}
+button:focus-visible{outline:3px solid var(--lantern);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row > button{flex:1 1 0}
+.story{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin:10px 0;padding:10px}
+.story canvas{width:112px;height:auto;border-radius:10px;flex:none}
+.story b{display:block}
+canvas{display:block;width:100%;height:auto;border-radius:16px;background:#dfeef2;touch-action:none}
+.cap{min-height:3.2em;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0;font-size:1.08rem}
+.read{font-size:1.2rem;line-height:1.55}
+.dots{display:flex;gap:6px;justify-content:center;margin:8px 0}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--leaf)}
+details{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 12px;margin:12px 0}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+select{font:inherit;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);padding:4px 8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+(() => {
+'use strict';
+const W = 360, H = 300;
+const el = (t, a = {}, ...kids) => { const e = document.createElement(t); for (const [n, v] of Object.entries(a)) { if (n === 'class') e.className = v; else if (n.startsWith('on')) e.addEventListener(n.slice(2), v); else if (v !== false && v != null) e.setAttribute(n, v); } for (const k of kids) e.append(k); return e; };
+
+/* ---------- sound: short blips, only ever started from a tap ---------- */
+let AC = null, soundOn = true;
+function blip(f = 440, d = .08, type = 'sine', v = .05) {
+  if (!soundOn) return;
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, AC.currentTime); g.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + d); o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + d); } catch (e) { /* no audio: carry on silently */ }
+}
+const chirp = () => { blip(700, .07); setTimeout(() => blip(900, .1), 90); };
+const thud = () => blip(220, .08, 'triangle');
+
+/* ---------- one small drawing kit shared by all three stories ---------- */
+function R(c, x, y, w, h, r, fill) { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); c.fillStyle = fill; c.fill(); }
+function O(c, x, y, rx, ry, fill) { c.beginPath(); c.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), 0, 0, 7); c.fillStyle = fill; c.fill(); }
+function L(c, p, stroke, w = 2) { c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.strokeStyle = stroke; c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(); }
+function P(c, p, fill) { c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.closePath(); c.fillStyle = fill; c.fill(); }
+function sky(c, a = '#cfe8ef', b = '#f4efe0') { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+function gardenBg(c, dusk) { sky(c, dusk ? '#f0c487' : '#cfe8ef', dusk ? '#f8e9c9' : '#f4efe0'); R(c, -10, 118, W + 20, 70, 30, dusk ? '#4f8257' : '#5f9a62'); c.fillStyle = dusk ? '#7fae6c' : '#8fbf7a'; c.fillRect(0, 170, W, H - 170); }
+function laneBg(c) { sky(c); c.fillStyle = '#d9b99b'; c.fillRect(0, 112, W, 80); for (let i = 0; i < 9; i++) L(c, [i * 45, 112, i * 45, 192], '#c9a586', 1); L(c, [0, 152, W, 152], '#c9a586', 1); c.fillStyle = '#bcb7ad'; c.fillRect(0, 192, W, H - 192); L(c, [0, 192, W, 192], '#9d988e', 2); }
+function canalBg(c, t = 0) { sky(c); c.fillStyle = '#8fbf7a'; c.fillRect(0, 122, W, 50); c.fillStyle = '#c9b38f'; c.fillRect(0, 168, W, 10); c.fillStyle = '#7fb7c9'; c.fillRect(0, 178, W, H - 178); for (let i = 0; i < 6; i++) { const x = (i * 70 + t * 12) % (W + 40) - 20, y = 222 + (i % 3) * 24; L(c, [x, y, x + 18, y], '#a9d3df', 2); } }
+/* People have no facial features: character art is an open question for reviewers. */
+function person(c, x, y, col, o = {}) { const s = o.s || 1, skin = o.skin || '#c98f62'; R(c, x - 11 * s, y - 40 * s, 22 * s, 34 * s, 8 * s, col); R(c, x - 9 * s, y - 8 * s, 7 * s, 8 * s, 2, '#3b4a4a'); R(c, x + 2 * s, y - 8 * s, 7 * s, 8 * s, 2, '#3b4a4a'); O(c, x, y - 50 * s, 10 * s, 10 * s, skin); if (o.scarf) { O(c, x, y - 52 * s, 11.5 * s, 11 * s, o.scarf); O(c, x, y - 49 * s, 7.5 * s, 8 * s, skin); R(c, x - 9 * s, y - 44 * s, 18 * s, 8 * s, 4, o.scarf); } else { c.beginPath(); c.arc(x, y - 52 * s, 10.5 * s, Math.PI, 0); c.fillStyle = o.hair || '#2b2622'; c.fill(); } if (o.hat) { R(c, x - 13 * s, y - 62 * s, 26 * s, 5 * s, 2, o.hat); R(c, x - 8 * s, y - 70 * s, 16 * s, 10 * s, 3, o.hat); } if (o.glasses) { L(c, [x - 6 * s, y - 63 * s, x + 6 * s, y - 63 * s], '#243033', 1.5); O(c, x - 4 * s, y - 63 * s, 3 * s, 3 * s, '#ffffffaa'); O(c, x + 4 * s, y - 63 * s, 3 * s, 3 * s, '#ffffffaa'); } }
+function hen(c, x, y, s = 1, f = 1) { c.save(); c.translate(x, y); c.scale(f * s, s); O(c, 0, -12, 13, 11, '#f4ede0'); O(c, 10, -22, 7, 7, '#f4ede0'); P(c, [16, -22, 22, -20, 16, -18], '#e39b3a'); P(c, [8, -30, 11, -34, 13, -29], '#c94f3d'); O(c, 12, -23, 1.2, 1.2, '#243033'); P(c, [-12, -16, -22, -24, -14, -8], '#e4dccb'); L(c, [-2, -2, -2, 4], '#e39b3a', 2); L(c, [4, -2, 4, 4], '#e39b3a', 2); c.restore(); }
+function cat(c, x, y, s = 1, f = 1, o = {}) { c.save(); c.translate(x, y); c.scale(f * s, s); const col = '#e0913f'; L(c, [-16, -12, -26, -22, -22, -32], col, 5); R(c, -16, -20, 32, 16, 8, col); R(c, -13, -6, 5, 7, 2, col); R(c, 8, -6, 5, 7, 2, col); O(c, 16, -24, 9, 8, col); P(c, [10, -30, 12, -38, 16, -31], col); P(c, [18, -31, 22, -38, 24, -29], col); O(c, 19, -25, 1.3, 1.3, '#243033'); P(c, [24, -22, 26, -21, 24, -20], '#b5622a'); for (const sx of [-8, -1, 6]) L(c, [sx, -18, sx, -9], '#c97a2c', 2); if (o.sock) sock(c, 22, -22, '#4a6fa5'); if (o.leaf) P(c, [8, -38, 18, -48, 26, -38], '#5f9a62'); c.restore(); }
+function sock(c, x, y, col) { R(c, x, y, 12, 6, 3, col); R(c, x + 8, y, 5, 11, 2, col); }
+function goat(c, x, y, s = 1) { c.save(); c.translate(x, y); c.scale(s, s); R(c, -16, -22, 30, 16, 7, '#efe9dc'); R(c, -12, -8, 4, 9, 1, '#bdb5a3'); R(c, 8, -8, 4, 9, 1, '#bdb5a3'); O(c, 17, -26, 7, 8, '#efe9dc'); P(c, [13, -32, 10, -40, 16, -34], '#8a7b63'); P(c, [19, -33, 22, -41, 22, -32], '#8a7b63'); O(c, 19, -27, 1.2, 1.2, '#243033'); L(c, [20, -19, 20, -13], '#bdb5a3', 2); c.restore(); }
+function star(c, x, y, r, f) { const p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; p.push(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } P(c, p, f); }
+function pot(c, x, y) { P(c, [x - 18, y - 16, x + 18, y - 16, x + 13, y + 18, x - 13, y + 18], '#c96f4a'); R(c, x - 21, y - 22, 42, 9, 3, '#d98560'); }
+function can(c, x, y) { R(c, x - 14, y - 12, 24, 22, 4, '#7d9aa5'); L(c, [x + 10, y - 4, x + 24, y - 14], '#7d9aa5', 5); c.beginPath(); c.arc(x - 14, y, 9, Math.PI * .5, Math.PI * 1.5); c.strokeStyle = '#7d9aa5'; c.lineWidth = 3; c.stroke(); }
+function seed(c, x, y, k) { if (k === 'stripe') { O(c, x, y, 5, 8, '#3b3b3b'); L(c, [x, y - 6, x, y + 6], '#e9e4d6', 1.5); } else if (k === 'flat') O(c, x, y, 8, 6, '#efe2b8'); else if (k === 'round') O(c, x, y, 6, 6, '#6fa85a'); else { O(c, x, y, 8, 8, '#3f7cac'); for (const [dx, dy] of [[-2.5, -2.5], [2.5, -2.5], [-2.5, 2.5], [2.5, 2.5]]) O(c, x + dx, y + dy, 1.3, 1.3, '#fff'); } }
+function plant(c, x, y, k, g, look) { if (g <= 0) return; if (k === 'button') { seed(c, x, y, 'button'); return; } if (k === 'stripe') { const h = 70 * g, dx = Math.max(-7, Math.min(7, (look - x) / 18)); L(c, [x, y, x, y - h], '#4e8a57', 4); P(c, [x, y - h * .4, x + 14 * g, y - h * .5, x + 4, y - h * .3], '#5f9a62'); O(c, x + dx, y - h, 13 * g, 13 * g, '#f2c14e'); O(c, x + dx * 1.5, y - h, 6 * g, 6 * g, '#8a5a2b'); } else if (k === 'flat') { const p = [x, y]; for (let i = 1; i <= 10; i++) { const u = i / 10 * 60 * g; p.push(x + u, y - 14 * Math.sin(i / 10 * Math.PI) * g + u * .2); } L(c, p, '#4e8a57', 4); if (g > .9) O(c, x + 24, y - 6, 10, 8, '#e58a2e'); } else { const h = 50 * g, p = []; L(c, [x - 6, y, x - 6, y - h - 6], '#b98a5a', 2); for (let i = 0; i <= 12; i++) { const u = i / 12; p.push(x - 6 + Math.sin(u * 9) * 6, y - u * h); } L(c, p, '#5f9a62', 3); O(c, x + 2, y - h * .5, 4 * g, 4 * g, '#7fbf6a'); O(c, x - 13, y - h * .8, 4 * g, 4 * g, '#7fbf6a'); } }
+function patt(c, x, y, w, h, k) { R(c, x, y, w, h, 3, k === 'plain' ? '#c9a071' : '#f4ede0'); c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); if (k === 'stripes') { for (let i = -h; i < w; i += 8) L(c, [x + i, y + h, x + i + h, y], '#c94f3d', 3); } else if (k === 'dots') { for (let i = 5; i < w; i += 9) for (let j = 5; j < h; j += 9) O(c, x + i, y + j, 2.4, 2.4, '#3f7cac'); } else if (k === 'zig') { for (let j = 6; j < h + 6; j += 9) { const p = []; for (let i = 0; i <= w + 6; i += 6) p.push(x + i, y + j + ((i / 6) % 2 ? -4 : 0)); L(c, p, '#4e8a57', 2); } } c.restore(); }
+function lanternRow(c, x1, x2, y, seq, lit) { L(c, [x1, y, x2, y], '#6b6b6b', 1.5); const n = seq.length; seq.forEach((k, i) => { const x = x1 + (i + .5) * (x2 - x1) / n, big = k[1] === 'B', r = big ? 11 : 7, col = { r: '#c94f3d', y: '#f2c14e', b: '#3f7cac' }[k[0]]; L(c, [x, y, x, y + 6], '#6b6b6b', 1); if (lit) O(c, x, y + 8 + r, r + 6, r + 6, '#fff3c4aa'); O(c, x, y + 8 + r, r * .8, r, col); }); }
+function bridge(c, x, y, wob) { L(c, [x - 46, y, x - 15, y + wob, x + 15, y - wob, x + 46, y], '#b98a5a', 7); c.fillStyle = '#7fb7c9'; c.fillRect(x - 40, y + 16, 80, 10); }
+function gate(c, x, y, tiles) { R(c, x - 46, y - 78, 10, 80, 3, '#9a6f45'); R(c, x + 36, y - 78, 10, 80, 3, '#9a6f45'); P(c, [x - 30, y - 70, x + 30, y - 64, x + 30, y - 6, x - 30, y - 12], '#b98a5a'); L(c, [x - 30, y - 40, x + 30, y - 34], '#9a6f45', 3); tiles.forEach((k, i) => { const a = Math.PI + i / (tiles.length - 1) * Math.PI, tx = x + Math.cos(a) * 62, ty = y - 62 + Math.sin(a) * 44; if (k === '-') { c.strokeStyle = '#8a6a4b'; c.lineWidth = 1.5; c.setLineDash([3, 3]); c.strokeRect(tx - 8, ty - 8, 16, 16); c.setLineDash([]); return; } R(c, tx - 9, ty - 9, 18, 18, 3, '#e9d6b8'); if (k === 'l') P(c, [tx - 5, ty + 4, tx, ty - 6, tx + 5, ty + 4], '#4e8a57'); else if (k === 's') star(c, tx, ty, 6, '#f2c14e'); else O(c, tx, ty, 4, 6, '#c94f3d'); }); }
+function house(c, x, col, k, who, scarf) { R(c, x - 30, 68, 60, 62, 4, col); P(c, [x - 36, 70, x, 40, x + 36, 70], '#b5654a'); R(c, x - 9, 102, 18, 28, 2, '#8a6a4b'); L(c, [x - 34, 138, x + 34, 138], '#6b6b6b', 1); for (let i = 0; i < 4; i++) patt(c, x - 31 + i * 16, 138, 13, 13, k); R(c, x - 20, 170, 40, 8, 2, '#8a6a4b'); if (who) person(c, x + 20, 172, who, { s: .7, scarf }); }
+function boat(c, x, y) { P(c, [x - 76, y, x + 76, y, x + 62, y + 20, x - 62, y + 20], '#2f5f86'); R(c, x - 78, y - 5, 156, 7, 3, '#f4ede0'); }
+
+/* ---------- interactive scenes: tap only, nothing can be failed ---------- */
+function gardenScene(say, finish) {
+  const POTY = 205, SEEDY = 262;
+  const S = { t: 0, sel: -1, phase: 'plant', water: -9, look: 180, henX: 40, henT: -9, q: [], qT: 0, mine: -1,
+    seeds: ['stripe', 'flat', 'round', 'button'].map((k, i) => ({ k, x: 55 + i * 50, used: false })),
+    pots: [90, 180, 270].map(x => ({ x, seed: null })) };
+  const seen = { stripe: "Amal: Sunflower. It's looking at you.", flat: 'Amal: Pumpkin. Mind my boot.', round: 'Amal: Peas. They hold on to things.', button: 'Amal: Told you. Button.' };
+  say('Amal: These are beans. Or sunflowers. Or possibly buttons.');
+  S.draw = (c, t) => {
+    S.t = t; gardenBg(c);
+    person(c, 328, 222, '#7a5ea8', { scarf: '#e8c9d9' });
+    R(c, 30, 248, 200, 28, 6, '#b98a5a');
+    S.seeds.forEach((s, i) => { if (s.used) return; const bob = S.phase === 'plant' ? Math.sin(t * 3 + i) * 2 : 0; if (S.sel === i) O(c, s.x, SEEDY + bob, 15, 15, '#ffffffcc'); seed(c, s.x, SEEDY + bob, s.k); });
+    const ready = S.phase === 'plant' && S.pots.some(p => p.seed);
+    can(c, 290, 262 + (ready ? Math.sin(t * 4) * 3 : 0));
+    S.pots.forEach((p, i) => {
+      pot(c, p.x, POTY);
+      if (p.seed && S.phase !== 'plant') plant(c, p.x, POTY - 18, p.seed, Math.min(1, (t - S.water - .6) / .8), S.look);
+      else if (p.seed) seed(c, p.x, POTY - 26, p.seed);
+      else if (S.sel >= 0) { c.strokeStyle = '#fff'; c.lineWidth = 2; c.setLineDash([4, 4]); c.strokeRect(p.x - 22, POTY - 26, 44, 48); c.setLineDash([]); }
+      if (S.mine === i) { L(c, [p.x + 26, POTY + 14, p.x + 26, POTY - 8], '#8a6a4b', 2); R(c, p.x + 17, POTY - 24, 18, 16, 2, '#fff'); star(c, p.x + 26, POTY - 16, 6, '#f2c14e'); }
+    });
+    const w = t - S.water; if (w < 1.2) { c.fillStyle = 'rgba(30,40,80,' + (Math.sin(w / 1.2 * Math.PI) * .55).toFixed(3) + ')'; c.fillRect(0, 0, W, H); }
+    S.henX = 30 + (Math.sin(t * .3) + 1) * 14; const hop = (t - S.henT) < .4 ? Math.abs(Math.sin((t - S.henT) * 8)) * 10 : 0; hen(c, S.henX, 296 - hop);
+    if (S.q.length && t > S.qT) { say(S.q.shift()); S.qT = t + 2.4; if (!S.q.length) S.phase = 'pick'; }
+  };
+  S.tap = (x, y) => {
+    const t = S.t; S.look = x;
+    if (Math.hypot(x - S.henX, y - 284) < 24) { S.henT = t; blip(300, .05, 'square'); setTimeout(() => blip(240, .06, 'square'), 70); return; }
+    if (S.phase === 'plant') {
+      const si = S.seeds.findIndex(s => !s.used && Math.hypot(x - s.x, y - SEEDY) < 24);
+      if (si >= 0) { S.sel = si; blip(520); return; }
+      const pi = S.pots.findIndex(p => Math.abs(x - p.x) < 28 && Math.abs(y - POTY) < 36);
+      if (pi >= 0 && S.sel >= 0 && !S.pots[pi].seed) { S.pots[pi].seed = S.seeds[S.sel].k; S.seeds[S.sel].used = true; S.sel = -1; blip(330, .1); return; }
+      if (Math.hypot(x - 290, y - 262) < 30 && S.pots.some(p => p.seed)) { S.water = t; S.phase = 'grown'; S.sel = -1; blip(700, .25, 'triangle'); S.pots.filter(p => p.seed).forEach(p => S.q.push(seen[p.seed])); S.q.push("Amal: This pot's spare. Want it? Pick one."); S.qT = t + 1.6; }
+    } else if (S.phase === 'pick') {
+      const pi = S.pots.findIndex(p => p.seed && Math.abs(x - p.x) < 30 && y > POTY - 95 && y < POTY + 24);
+      if (pi >= 0) { S.mine = pi; S.phase = 'done'; chirp(); say("Amal: There. Now everyone knows it's yours."); finish(); }
+    }
+  };
+  S.targets = () => {
+    if (S.phase === 'plant') { if (S.sel >= 0) { const p = S.pots.find(p => !p.seed); return p ? [[p.x, POTY]] : [[290, 262]]; } const s = S.seeds.find(s => !s.used); return (S.pots.some(p => !p.seed) && s) ? [[s.x, SEEDY]] : [[290, 262]]; }
+    if (S.phase === 'pick') return [[S.pots.find(p => p.seed).x, POTY - 10]];
+    return [];
+  };
+  return S;
+}
+
+function catScene(say, finish) {
+  const GY = 262, spots = [{ k: 'pot', x: 62 }, { k: 'sheet', x: 170 }, { k: 'box', x: 258 }], order = [0, 2, 1];
+  const lines = ['Idris: He does this every day.', 'Idris: Yesterday it was a teaspoon.', 'Idris: He never goes past the blue door.'];
+  const S = { t: 0, phase: 'wall', i: 0, cx: 40, cy: 112, tx: 40, ty: 112, rev: -9, wrong: null, wrongT: -9 };
+  const cur = () => spots[order[S.i]];
+  say("Idris: That's Mishmish. That's my sock.");
+  S.draw = (c, t) => {
+    const dt = Math.min(.05, Math.max(0, t - S.t)); S.t = t; laneBg(c);
+    R(c, 312, 126, 40, 66, 3, '#3f7cac'); O(c, 344, 160, 2.2, 2.2, '#f2c14e'); R(c, 304, 190, 56, 6, 2, '#8a6a4b');
+    const atDoor = S.phase === 'toDoor' || S.phase === 'door' || S.phase === 'done';
+    if (atDoor) { sock(c, 318, GY - 10, '#c94f3d'); sock(c, 328, GY - 16, '#4e8a57'); sock(c, 314, GY - 21, '#f2c14e'); if (S.phase !== 'toDoor') sock(c, 324, GY - 28, '#4a6fa5'); }
+    const dx = S.tx - S.cx, dy = S.ty - S.cy, d = Math.hypot(dx, dy);
+    if (d > 1) { const st = Math.min(d, 95 * dt); S.cx += dx / d * st; S.cy += dy / d * st; }
+    else if (S.phase === 'walk') S.phase = 'hidden';
+    else if (S.phase === 'toDoor') { S.phase = 'door'; say('Idris: Whose socks are all those?'); }
+    if (S.phase === 'reveal' && t - S.rev > 1.5) { S.i++; if (S.i < 3) { S.tx = cur().x; S.ty = GY; S.phase = 'walk'; } else { S.tx = 286; S.ty = GY; S.phase = 'toDoor'; } }
+    const rv = S.phase === 'reveal' ? cur().k : null, hid = S.phase === 'hidden' ? cur().k : null;
+    const shake = k => (hid === k ? Math.sin(t * 10) * 2 : 0) + (S.wrong === k && t - S.wrongT < .6 ? Math.sin((t - S.wrongT) * 30) * 3 : 0);
+    L(c, [130, 122, 212, 122], '#6b6b6b', 1.5);
+    const fl = shake('sheet') * 2; P(c, [138, 122, 204, 122, 202 + fl, GY - 26, 140 + fl, GY - 26], '#fbf7ee'); if (hid === 'sheet') O(c, 170 + fl, GY - 40, 17, 12, '#f0e9d8');
+    const showCat = S.phase === 'wall' || S.phase === 'walk' || S.phase === 'toDoor' || S.phase === 'door' || S.phase === 'done' || rv === 'pot' || rv === 'sheet';
+    if (showCat) cat(c, rv === 'pot' ? 92 : S.cx, S.cy, 1, S.tx < S.cx - 1 ? -1 : 1, { sock: !(S.phase === 'door' || S.phase === 'done'), leaf: rv === 'pot' });
+    const px = 62 + shake('pot'); pot(c, px, GY - 18); P(c, [px - 6, GY - 40, px, GY - 62, px + 6, GY - 40], '#5f9a62');
+    if (S.wrong === 'pot' && t - S.wrongT < 1.2) { O(c, 88, GY - 6, 5, 4, '#c9a586'); L(c, [91, GY - 9, 93, GY - 14], '#8a6a4b', 1.5); }
+    const bx = 258 + shake('box') + (rv === 'box' ? Math.sin((t - S.rev) * 6) * 16 : 0);
+    if (rv === 'box') for (const lx of [-14, -5, 5, 14]) R(c, bx + lx - 2, GY - 3, 4, 8, 1, '#e0913f');
+    R(c, bx - 23, GY - 36, 46, 34, 3, '#c9a071'); L(c, [bx - 23, GY - 24, bx + 23, GY - 24], '#a98355', 2);
+    if (hid) { const h = cur(); L(c, [h.x + 24, GY - 6, h.x + 36, GY - 12 + Math.sin(t * 6) * 4], '#e0913f', 5); }
+    person(c, 20, 292, '#f2c14e', { s: .8 }); person(c, 112, 296, '#4e8a57', { s: .9 });
+  };
+  S.tap = (x, y) => {
+    const t = S.t;
+    if (S.phase === 'wall') { if (Math.hypot(x - S.cx, y - (S.cy - 18)) < 38) { blip(600, .08); S.tx = cur().x; S.ty = GY; S.phase = 'walk'; } return; }
+    if (S.phase === 'hidden') { const s = spots.find(s => Math.abs(x - s.x) < 38 && y > 112 && y < GY + 12); if (!s) return; if (s === cur()) { S.rev = t; S.phase = 'reveal'; S.cx = s.x; S.cy = GY; chirp(); say(lines[S.i]); } else { S.wrong = s.k; S.wrongT = t; thud(); } return; }
+    if (S.phase === 'door' && x > 250 && y > 190) { S.phase = 'done'; chirp(); say('Where is Mishmish taking them?'); finish(); }
+  };
+  S.targets = () => S.phase === 'wall' ? [[S.cx, S.cy - 18]] : S.phase === 'hidden' ? [[cur().x, GY - 20]] : S.phase === 'door' ? [[300, GY - 10]] : [];
+  return S;
+}
+
+function boatScene(say, finish) {
+  const WY = 208, houses = [{ x: 80, k: 'stripes', col: '#e8c9a0', who: '#b5654a' }, { x: 180, k: 'dots', col: '#d9e4c7', who: '#3f7cac', scarf: '#f2e2b0' }, { x: 280, k: 'zig', col: '#e3cfe0', who: '#4e8a57' }];
+  const good = { stripes: 'Baker: Six hats! Nobody asks why.', dots: "Tailor: Spots! That's my kite.", zig: 'Teacher: Zigzags. My teapot at last.' }, word = { stripes: 'stripes', dots: 'spots', zig: 'zigzags' };
+  const S = { t: 0, bx: 180, tx: 180, phase: 'round', pop: null, popT: -9, popX: 0, no: -1, noT: -9, goatT: -9, ducks: [{ x: 130, f: -9 }, { x: 232, f: -9 }], parcels: ['dots', 'zig', 'stripes', 'plain'].map((k, i) => ({ k, ox: -42 + i * 28, gone: false })) };
+  const docked = () => houses.find(h => Math.abs(S.bx - h.x) < 4 && Math.abs(S.tx - h.x) < 1);
+  S.bx = S.tx = 130;
+  say('Captain Samira: Biscuit ate the labels. Again.');
+  S.draw = (c, t) => {
+    const dt = Math.min(.05, Math.max(0, t - S.t)); S.t = t; canalBg(c, t);
+    houses.forEach(h => house(c, h.x, h.col, h.k, h.who, h.scarf));
+    const d = S.tx - S.bx; if (Math.abs(d) > .3) { S.bx += Math.sign(d) * Math.min(Math.abs(d), 80 * dt); S.ducks.forEach(k => { if (Math.abs(k.x - S.bx) < 60 && t - k.f > 2.5) { k.f = t; } }); }
+    S.ducks.forEach(k => { const f = t - k.f, dy = f < 1 ? -Math.sin(f * Math.PI) * 14 : 0, y = 262 + dy; O(c, k.x, y, 8, 5.5, '#f4ede0'); O(c, k.x + 7, y - 5, 4, 4, '#3c6e47'); P(c, [k.x + 10, y - 6, k.x + 15, y - 5, k.x + 10, y - 3], '#e39b3a'); });
+    const by = WY + Math.sin(t * 2) * 1.5, bx = S.bx;
+    if (Math.abs(d) > .3) L(c, [bx - Math.sign(d) * 80, by + 18, bx - Math.sign(d) * 104, by + 22], '#d7eef4', 3);
+    boat(c, bx, by); person(c, bx - 66, by - 3, '#c94f3d', { s: .72, hat: '#243033', scarf: '#f4ede0' });
+    goat(c, bx + 66, by - 3 - ((t - S.goatT) < .3 ? 6 : 0), .85);
+    S.parcels.forEach((p, i) => { if (p.gone) return; let px = bx + p.ox - 12, py = by - 29; if (S.no === i && t - S.noT < .5) py -= Math.sin((t - S.noT) / .5 * Math.PI) * 14; if (p.k === 'plain' && S.phase === 'last') px += Math.sin(t * 40) * 1.5; patt(c, px, py, 24, 24, p.k); L(c, [px + 12, py, px + 12, py + 24], '#8a6a4b', 1.5); L(c, [px, py + 12, px + 24, py + 12], '#8a6a4b', 1.5); });
+    const pt = t - S.popT;
+    if (S.pop && pt < 1.8) { const x = S.popX; if (S.pop === 'stripes') for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28, r = pt * 34; R(c, x + Math.cos(a) * r - 8, 150 - pt * 26 + Math.sin(a) * r * .5, 16, 5, 2, '#243033'); R(c, x + Math.cos(a) * r - 5, 143 - pt * 26 + Math.sin(a) * r * .5, 10, 8, 3, '#243033'); } else if (S.pop === 'dots') { const y = 150 - pt * 55; P(c, [x, y, x + 12, y - 14, x, y - 28, x - 12, y - 14], '#3f7cac'); L(c, [x, y, x + 6, 172], '#6b6b6b', 1); } else { const y = 152 - Math.sin(Math.min(1, pt) * Math.PI) * 16; R(c, x - 10, y - 8, 20, 15, 6, '#4e8a57'); L(c, [x + 10, y - 2, x + 18, y - 8], '#4e8a57', 3); O(c, x, y - 10, 3, 2, '#4e8a57'); } }
+  };
+  S.tap = (x, y) => {
+    const t = S.t;
+    const pi = S.parcels.findIndex(p => !p.gone && Math.abs(x - (S.bx + p.ox)) < 15 && Math.abs(y - (WY - 17)) < 20);
+    if (pi >= 0) {
+      const p = S.parcels[pi], h = docked();
+      if (S.phase === 'last' && p.k === 'plain') { S.phase = 'done'; blip(500, .08); setTimeout(() => blip(380, .2), 100); say('Who is the last parcel for?'); finish(); return; }
+      if (!h || p.k === 'plain') { S.no = pi; S.noT = t; thud(); return; }
+      if (h.k === p.k) { p.gone = true; S.pop = p.k; S.popT = t; S.popX = h.x; chirp(); say(good[p.k]); if (S.parcels.filter(q => !q.gone).length === 1) { S.phase = 'last'; S.lastAt = t; setTimeout(() => { if (S.phase === 'last') say("Captain Samira: No label on that one. It's humming."); }, 2200); } }
+      else { S.no = pi; S.noT = t; thud(); say('Not mine. Mine has ' + word[h.k] + '.'); }
+      return;
+    }
+    if (Math.hypot(x - (S.bx + 66), y - (WY - 20)) < 22) { S.goatT = t; blip(180, .12, 'sawtooth'); return; }
+    const h = houses.find(h => Math.abs(x - h.x) < 46 && y < 182);
+    if (h) { S.tx = h.x; blip(440, .06); return; }
+    if (y >= 182) { S.tx = Math.max(84, Math.min(276, x)); blip(400, .05); }
+  };
+  S.targets = () => {
+    if (S.phase === 'done') return [];
+    const p = S.parcels.find(p => !p.gone && (S.phase === 'last' || p.k !== 'plain'));
+    if (S.phase === 'last') return [[S.bx + p.ox, WY - 17]];
+    const h = houses.find(h => h.k === p.k);
+    if (Math.abs(S.tx - h.x) >= 1) return [[h.x, 100]];
+    return docked() ? [[S.bx + p.ox, WY - 17]] : [];
+  };
+  return S;
+}
+
+/* ---------- five pictures and a two-minute read-aloud for each story ---------- */
+const kid = (c, x, y) => person(c, x, y, '#f2c14e', { s: .8 });
+const STORIES = {
+  garden: { name: 'The Garden of Little Wonders', scene: gardenScene, frames: [
+    { draw: c => { gardenBg(c); R(c, 150, 170, 60, 130, 0, '#e6d3a8'); gate(c, 180, 200, ['l', 's', 'n', '-', 'l', 'n', '-', 's']); hen(c, 139, 122); kid(c, 180, 285); },
+      read: 'At the end of your new lane there is a wonky wooden gate. It is always open. Around it are painted tiles: leaves, lanterns and stars. Some of the tiles are missing. A hen called Dumpling sits on the gatepost. She looks at you, hops down, and walks inside.' },
+    { draw: c => { gardenBg(c); lanternRow(c, 20, 170, 70, ['yB', 'rS', 'rS', 'bB', 'yS'], false); person(c, 60, 232, '#d9668a', { s: .85, scarf: '#f6d8a8' }); R(c, 44, 232, 32, 8, 2, '#b98a5a'); bridge(c, 262, 232, 9); person(c, 318, 236, '#3f7cac', { hat: '#c94f3d' }); hen(c, 262, 228, .9); kid(c, 150, 280); },
+      read: 'Inside is a garden that three streets share. Today there is a picnic to welcome you. It is not going well. Zee is hanging lanterns, but they keep looking like a fish. Tariq has built a bridge. He calls it the Mega Bridge Three Thousand. It wobbles like jelly.' },
+    { draw: c => { gardenBg(c); [90, 180, 270].forEach(x => pot(c, x, 215)); plant(c, 90, 197, 'stripe', 1, 150); plant(c, 180, 197, 'flat', 1, 0); seed(c, 270, 190, 'button'); person(c, 326, 230, '#7a5ea8', { scarf: '#e8c9d9' }); kid(c, 150, 285); can(c, 40, 270); },
+      read: 'Amal has dropped every label off every seed packet. Now she does not know which seeds are beans, which are sunflowers, and which are buttons. So you plant them to find out. One grows a flower that turns to look at you. One grows nothing at all. That was a button.' },
+    { draw: c => { gardenBg(c); R(c, 20, 110, 90, 80, 4, '#a9825a'); P(c, [12, 112, 65, 82, 118, 112], '#7d5a3c'); hen(c, 130, 222); R(c, 150, 206, 22, 22, 3, '#e9d6b8'); P(c, [155, 222, 161, 210, 167, 222], '#4e8a57'); gate(c, 270, 205, ['l', 's', 'n', 'l', '-', 'n', 's', 'l']); person(c, 210, 250, '#5b7f95', { scarf: '#efe6d0', glasses: true }); kid(c, 110, 282); },
+      read: 'Behind the shed, Dumpling scratches in the soil. Something goes clink. It is a clay tile with a leaf on the front and a thumbprint on the back. It fits the gate. But one gap is a different shape from every tile. Auntie Hana says she has wondered about it since she was small.' },
+    { draw: c => { gardenBg(c, true); lanternRow(c, 30, 330, 50, ['yB', 'rS', 'bB', 'yS', 'rB', 'bS'], true); patt(c, 70, 222, 220, 54, 'stripes'); person(c, 95, 236, '#7a5ea8', { s: .85, scarf: '#e8c9d9' }); person(c, 265, 236, '#3f7cac', { s: .85, hat: '#c94f3d' }); person(c, 220, 232, '#d9668a', { s: .75, scarf: '#f6d8a8' }); R(c, 160, 244, 36, 18, 7, '#fbf7ee'); star(c, 178, 253, 6, '#f2c14e'); kid(c, 150, 244); hen(c, 310, 280); },
+      read: 'At dusk the lanterns are lit, in the order you chose. Your friends have saved you a place on the blanket. There is a cushion with your own mark on it. Who made the gate? And who is the last gap for? You can help them find out tomorrow, if you like.' } ] },
+  cat: { name: 'Where Does Mishmish Go?', scene: catScene, frames: [
+    { draw: c => { laneBg(c); cat(c, 170, 112, 1.3, 1, { sock: true }); kid(c, 90, 280); person(c, 50, 284, '#4e8a57', { s: .95 }); },
+      read: "Every afternoon, a ginger cat called Mishmish walks along the wall. Today he has a sock in his mouth. It is your cousin Idris's sock. Mishmish looks at you. He drops the sock. He picks it up again. Then he trots away down the lane, with his tail straight up." },
+    { draw: c => { laneBg(c); pot(c, 60, 244); P(c, [54, 222, 60, 200, 66, 222], '#5f9a62'); L(c, [120, 122, 210, 122], '#6b6b6b', 1.5); P(c, [128, 122, 202, 122, 200, 236, 130, 236], '#fbf7ee'); for (const lx of [-14, -5, 5, 14]) R(c, 280 + lx - 2, 259, 4, 8, 1, '#e0913f'); R(c, 257, 226, 46, 34, 3, '#c9a071'); L(c, [257, 238, 303, 238], '#a98355', 2); kid(c, 150, 286); },
+      read: 'You and Idris follow him. Mishmish hides behind a flowerpot. He climbs into a cardboard box and walks about inside it, so the box has four orange legs. He wriggles under a sheet on the washing line. Each time you find him, he looks surprised. Then he is off again.' },
+    { draw: c => { laneBg(c); for (let i = 0; i < 12; i++) R(c, 110 + i * 14, 150, 11, 112, 3, '#b98a5a'); R(c, 178, 232, 14, 30, 4, '#bcb7ad'); L(c, [184, 250, 172, 240, 176, 228], '#e0913f', 5); kid(c, 70, 284); person(c, 34, 288, '#4e8a57', { s: .95 }); },
+      read: 'Idris says he does this every day. Yesterday it was a teaspoon. Last week it was a toy dinosaur. Nobody knows where the things go. Mishmish squeezes through a gap in a fence. The gap is far too small for you. So you look for another way round.' },
+    { draw: c => { laneBg(c); R(c, 150, 100, 60, 92, 3, '#3f7cac'); O(c, 198, 148, 2.5, 2.5, '#f2c14e'); R(c, 138, 190, 84, 7, 2, '#8a6a4b'); R(c, 236, 110, 44, 36, 3, '#eaf4f6'); L(c, [258, 110, 258, 146], '#bcb7ad', 2); sock(c, 150, 252, '#c94f3d'); R(c, 168, 256, 22, 4, 2, '#9aa3a5'); O(c, 192, 256, 5, 3.5, '#9aa3a5'); P(c, [204, 262, 212, 246, 222, 262], '#4e8a57'); R(c, 226, 254, 22, 7, 3, '#f2c14e'); cat(c, 110, 264, 1.1, 1, { sock: true }); },
+      read: "At the end of the lane is a blue door. On the mat beside it is a small pile of things. One sock. One teaspoon. One dinosaur. One flip-flop. Mishmish puts down today's sock, very carefully, right on top. Then he sits, and waits, and looks up at the window." },
+    { draw: c => { laneBg(c); R(c, 250, 100, 60, 92, 3, '#3f7cac'); O(c, 298, 148, 2.5, 2.5, '#f2c14e'); cat(c, 215, 264, 1.1, 1, {}); kid(c, 120, 284); person(c, 84, 288, '#4e8a57', { s: .95 }); },
+      read: 'Who lives behind the blue door? Why is Mishmish bringing them presents? And how will everyone get their things back? Idris thinks you should knock. Mishmish thinks you should stroke his ears first. You can follow him tomorrow and find out, if you like. He will be on the wall.' } ] },
+  boat: { name: 'The Little Post Boat', scene: boatScene, frames: [
+    { draw: c => { canalBg(c); house(c, 70, '#e8c9a0', 'stripes'); house(c, 290, '#e3cfe0', 'zig'); boat(c, 180, 210); person(c, 116, 207, '#c94f3d', { s: .72, hat: '#243033', scarf: '#f4ede0' }); person(c, 170, 207, '#f2c14e', { s: .6 }); goat(c, 242, 207, .85); O(c, 60, 262, 8, 5.5, '#f4ede0'); O(c, 67, 257, 4, 4, '#3c6e47'); O(c, 310, 270, 8, 5.5, '#f4ede0'); O(c, 317, 265, 4, 4, '#3c6e47'); },
+      read: 'On the canal there is a small blue post boat. Captain Samira steers it. You are her new first mate. There is also a goat called Biscuit, who is not supposed to be on the boat. When you point across the water, the boat glides there, and the ducks paddle out of the way.' },
+    { draw: c => { canalBg(c); house(c, 80, '#e8c9a0', 'stripes', '#b5654a'); house(c, 180, '#d9e4c7', 'dots', '#3f7cac', '#f2e2b0'); house(c, 280, '#e3cfe0', 'zig', '#4e8a57'); boat(c, 180, 214); ['dots', 'zig', 'stripes'].forEach((k, i) => patt(c, 120 + i * 32, 185, 24, 24, k)); goat(c, 240, 211, .85); R(c, 252, 180, 10, 7, 1, '#fff'); },
+      read: 'Today there is a problem. Biscuit has eaten the labels. All of them. Now nobody knows which parcel goes to which house. But each parcel has a pattern: stripes, spots or zigzags. And each house along the canal has flags outside. You look closely. The flags have patterns too.' },
+    { draw: c => { canalBg(c); house(c, 80, '#e8c9a0', 'stripes', '#b5654a'); house(c, 250, '#d9e4c7', 'dots', '#3f7cac', '#f2e2b0'); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28; R(c, 80 + Math.cos(a) * 30 - 8, 120 + Math.sin(a) * 18, 16, 5, 2, '#243033'); R(c, 80 + Math.cos(a) * 30 - 5, 113 + Math.sin(a) * 18, 10, 8, 3, '#243033'); } P(c, [250, 60, 262, 46, 250, 32, 238, 46], '#3f7cac'); L(c, [250, 60, 262, 150], '#6b6b6b', 1); boat(c, 165, 214); person(c, 101, 211, '#c94f3d', { s: .72, scarf: '#f4ede0' }); goat(c, 227, 211, .85); R(c, 236, 170, 26, 5, 2, '#243033'); R(c, 241, 162, 16, 10, 3, '#243033'); },
+      read: "So you match them. The stripy parcel goes to the stripy house. The baker opens it, and out come six hats. Nobody asks why. The spotty parcel is a kite, and it flies straight up. Biscuit tries to eat the string. Captain Samira says, 'Biscuit. No.' Biscuit eats her hat instead." },
+    { draw: c => { canalBg(c); house(c, 300, '#e3cfe0', 'zig'); boat(c, 170, 214); person(c, 106, 211, '#c94f3d', { s: .72, scarf: '#f4ede0' }); patt(c, 150, 180, 30, 30, 'plain'); L(c, [144, 176, 138, 170], '#243033', 1.5); L(c, [186, 176, 192, 170], '#243033', 1.5); L(c, [165, 172, 165, 164], '#243033', 1.5); goat(c, 232, 211, .85); person(c, 208, 211, '#f2c14e', { s: .6 }); },
+      read: 'At the end of the round, one parcel is left. It has no pattern at all. It hums a little. When the boat rocks, it rattles. Nobody at any house says it is theirs. Captain Samira turns it over. Biscuit sniffs it and, for once, does not try to eat it.' },
+    { draw: c => { canalBg(c); R(c, 230, 130, 110, 14, 3, '#b98a5a'); R(c, 240, 144, 12, 40, 2, '#9a6f45'); R(c, 318, 144, 12, 40, 2, '#9a6f45'); R(c, 60, 150, 8, 34, 2, '#6b6b6b'); R(c, 100, 150, 8, 34, 2, '#6b6b6b'); c.save(); c.translate(150, 232); c.scale(.6, .6); boat(c, 0, 0); goat(c, 60, -3, .85); person(c, -60, -3, '#c94f3d', { s: .72, scarf: '#f4ede0' }); patt(c, -12, -29, 24, 24, 'plain'); c.restore(); },
+      read: 'Who is the last parcel for? What is humming inside it? Captain Samira says there is one more house, a long way down the canal, past the low bridge and the lock. You can take the boat there tomorrow and find out, if you like. Biscuit is coming too.' } ] }
+};
+const ORDERS = [['garden', 'cat', 'boat'], ['garden', 'boat', 'cat'], ['cat', 'garden', 'boat'], ['cat', 'boat', 'garden'], ['boat', 'garden', 'cat'], ['boat', 'cat', 'garden']];
+const words = s => s.trim().split(/\s+/).length;
+
+/* ---------- screens ---------- */
+const app = document.getElementById('app');
+let orderIx = 0, stop = null, current = null;
+function prep(cv) { const dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); return c; }
+function still(cv, fn) { const c = prep(cv); fn(c); }
+function run(cv, scene) {
+  const c = prep(cv); let alive = true; const t0 = performance.now();
+  const loop = now => { if (!alive) return; scene.draw(c, (now - t0) / 1000); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+  const down = e => { e.preventDefault(); const r = cv.getBoundingClientRect(); scene.tap((e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height); };
+  cv.addEventListener('pointerdown', down);
+  return () => { alive = false; cv.removeEventListener('pointerdown', down); };
+}
+function clear() { if (stop) { stop(); stop = null; } current = null; app.replaceChildren(); window.scrollTo(0, 0); }
+
+function home(guideOpen) {
+  clear();
+  const sel = el('select', { 'aria-label': 'Order of stories', onchange: e => { orderIx = +e.target.value; home(true); } }, ...ORDERS.map((o, i) => el('option', { value: i, selected: i === orderIx ? '' : null }, 'Order ' + (i + 1))));
+  app.append(
+    el('h1', {}, 'Story test kit'),
+    el('p', { class: 'note' }, 'Three story ideas, drawn to the same rough standard. For a grown-up to use with a child, sitting together. Nothing is saved or sent.'),
+    el('details', { open: guideOpen ? '' : null }, el('summary', {}, 'Grown-up guide'),
+      el('p', {}, 'Each story has three parts: pictures, a two-minute read-aloud, and one short scene to play.'),
+      el('p', {}, 'Pictures: say nothing and let the child tell you what is happening. Read aloud: read the words as written. Play: read out any line that appears, and give no hints for the first minute.'),
+      el('p', {}, 'Use a different order for each child. The full plan, questions and note sheet are in docs/concept-test-plan.md.'),
+      el('div', { class: 'row' }, el('span', {}, 'Order for this child:'), sel),
+      el('div', { class: 'row' }, el('button', { id: 'sound', 'aria-pressed': String(soundOn), onclick: e => { soundOn = !soundOn; e.currentTarget.setAttribute('aria-pressed', String(soundOn)); e.currentTarget.textContent = soundOn ? 'Sound is on' : 'Sound is off'; } }, soundOn ? 'Sound is on' : 'Sound is off'))));
+  ORDERS[orderIx].forEach((key, i) => {
+    const cv = el('canvas', { 'aria-hidden': 'true' });
+    app.append(el('button', { class: 'story', 'data-story': key, onclick: () => story(key, 'pictures') }, cv, el('span', {}, el('b', {}, ['First', 'Second', 'Third'][i] + ' story'), STORIES[key].name)));
+    still(cv, STORIES[key].frames[0].draw);
+  });
+}
+
+function story(key, mode, ix = 0) {
+  clear();
+  const st = STORIES[key];
+  const tab = (m, label) => el('button', { 'data-mode': m, 'aria-pressed': String(m === mode), onclick: () => story(key, m) }, label);
+  app.append(el('div', { class: 'row' }, el('button', { id: 'back', onclick: () => home() }, '← Stories'), el('h2', { style: 'flex:2' }, st.name)),
+    el('div', { class: 'row', style: 'margin:10px 0' }, tab('pictures', 'Pictures'), tab('read', 'Read aloud'), tab('play', 'Play')));
+  const cv = el('canvas', { id: 'stage', role: 'img', 'aria-label': st.name });
+  app.append(cv);
+  if (mode === 'play') {
+    const cap = el('div', { class: 'cap', id: 'line', 'aria-live': 'polite' });
+    const again = el('button', { id: 'again', hidden: '', onclick: () => story(key, 'play') }, 'Play again');
+    app.append(cap, el('div', { class: 'row' }, again), el('p', { class: 'note' }, 'Read each line aloud as it appears. Everything on screen can be tapped.'));
+    const scene = st.scene(text => { cap.textContent = text; }, () => { again.hidden = false; });
+    current = scene; stop = run(cv, scene);
+    return;
+  }
+  const f = st.frames[ix];
+  still(cv, f.draw);
+  app.append(el('div', { class: 'dots' }, ...st.frames.map((_, i) => el('i', { class: i === ix ? 'on' : '' }))));
+  if (mode === 'read') app.append(el('div', { class: 'cap read', id: 'read' }, f.read));
+  else app.append(el('p', { class: 'note', id: 'prompt' }, 'Say nothing yet. Then ask: “What is happening here?”'));
+  app.append(el('div', { class: 'row' },
+    el('button', { id: 'prev', disabled: ix === 0 ? '' : null, onclick: () => story(key, mode, ix - 1) }, 'Back'),
+    ix < st.frames.length - 1 ? el('button', { id: 'next', class: 'on', onclick: () => story(key, mode, ix + 1) }, 'Next picture')
+      : el('button', { id: 'next', class: 'on', onclick: () => story(key, mode === 'pictures' ? 'read' : 'play') }, mode === 'pictures' ? 'Go to read aloud' : 'Go to play')));
+}
+
+/* Test hook for the automated check. It would not ship in a product. */
+window.__kit = { stories: Object.keys(STORIES), frames: k => STORIES[k].frames.length, readWords: k => STORIES[k].frames.reduce((n, f) => n + words(f.read), 0), scene: () => current, size: [W, H], open: story };
+home();
+})();
+</script>
+</body>
+</html>
